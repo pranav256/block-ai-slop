@@ -174,3 +174,7 @@ Contributions are warmly welcomed!
 ## 📄 License
 
 This project is open-source and licensed under the [MIT License](LICENSE).
+
+## Author
+
+Built by **Pranav PK** (`@pranav256`) — [Portfolio](https://pranav256.vercel.app) · [GitHub](https://github.com/pranav256)
