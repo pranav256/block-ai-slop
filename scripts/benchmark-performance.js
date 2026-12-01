@@ -1,6 +1,9 @@
 const fs = require('fs');
 const vm = require('vm');
 const { performance } = require('perf_hooks');
+const jsonOnly = process.argv.includes('--json');
+if (jsonOnly) console.log = () => {};
+const initializedAt = performance.now();
 
 console.log('='.repeat(65));
 console.log('  NoSlop 5.1 - Performance & Resource Benchmark Harness');
@@ -113,6 +116,7 @@ for (let i = 0; i < 500; i++) {
 
 // Benchmark 5,000 Evaluations
 const ITERATIONS = 5000;
+const batchCpu = process.cpuUsage();
 const start = performance.now();
 
 for (let i = 0; i < ITERATIONS; i++) {
@@ -122,6 +126,7 @@ for (let i = 0; i < ITERATIONS; i++) {
 }
 
 const elapsedMs = performance.now() - start;
+const usedCpu = process.cpuUsage(batchCpu);
 const avgMsPerCard = elapsedMs / ITERATIONS;
 const avgUsPerCard = avgMsPerCard * 1000;
 const evalsPerSec = Math.round(ITERATIONS / (elapsedMs / 1000));
@@ -146,3 +151,15 @@ console.log(`   - Heap change after 5,000 cards: ${leakMB.toFixed(3)} MB${global
 console.log('   - Browser memory, idle CPU, and long-session leaks require a live-browser measurement.');
 
 console.log('\n' + '='.repeat(65));
+if (jsonOnly) process.stdout.write(JSON.stringify({
+  runtime: process.version,
+  iterations: ITERATIONS,
+  meanMs: avgMsPerCard,
+  batchCpuMs: (usedCpu.user + usedCpu.system) / 1000,
+  initializedHeapMB: heapUsedMB,
+  steadyHeapMB: (postMem.heapUsed - baseMem.heapUsed) / 1048576,
+  steadyArrayBuffersMB: (postMem.arrayBuffers - baseMem.arrayBuffers) / 1048576,
+  steadyHeapAndBuffersMB: (postMem.heapUsed + postMem.arrayBuffers - baseMem.heapUsed - baseMem.arrayBuffers) / 1048576,
+  rssDeltaMB: (postMem.rss - baseMem.rss) / 1048576,
+  totalRunMs: performance.now() - initializedAt,
+}) + '\n');

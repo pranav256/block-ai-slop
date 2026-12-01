@@ -85,12 +85,13 @@
   let remoteNames;
   let remoteBlockedVideos = new Set();
   let totalRemoteCount = 0;
+  const imul = Math.imul;
 
   function hashString(value) {
     let hash = 2166136261;
     for (let i = 0; i < value.length; i++) {
       hash ^= value.charCodeAt(i);
-      hash = Math.imul(hash, 16777619);
+      hash = imul(hash, 16777619);
     }
     return hash >>> 0;
   }
@@ -106,10 +107,30 @@
         .sort((a, b) => a.hash - b.hash || a.value.localeCompare(b.value));
 
       this.hashes = new Uint32Array(entries.length);
-      this.values = new Array(entries.length);
+      this.offsets = new Uint32Array(entries.length + 1);
       for (let i = 0; i < entries.length; i++) {
         this.hashes[i] = entries[i].hash;
-        this.values[i] = entries[i].value;
+        let length = 0;
+        for (const character of entries[i].value) {
+          const code = character.codePointAt(0);
+          length += code < 0x80 ? 1 : code < 0x800 ? 2 : code < 0x10000 ? 3 : 4;
+        }
+        this.offsets[i + 1] = this.offsets[i] + length;
+      }
+      this.bytes = new Uint8Array(this.offsets[entries.length]);
+      let at = 0;
+      for (const entry of entries) {
+        for (const character of entry.value) {
+          const code = character.codePointAt(0);
+          if (code < 0x80) this.bytes[at++] = code;
+          else if (code < 0x800) {
+            this.bytes[at++] = 0xc0 | code >> 6; this.bytes[at++] = 0x80 | code & 63;
+          } else if (code < 0x10000) {
+            this.bytes[at++] = 0xe0 | code >> 12; this.bytes[at++] = 0x80 | code >> 6 & 63; this.bytes[at++] = 0x80 | code & 63;
+          } else {
+            this.bytes[at++] = 0xf0 | code >> 18; this.bytes[at++] = 0x80 | code >> 12 & 63; this.bytes[at++] = 0x80 | code >> 6 & 63; this.bytes[at++] = 0x80 | code & 63;
+          }
+        }
       }
     }
 
@@ -125,13 +146,24 @@
       }
 
       for (let i = low; i < this.hashes.length && this.hashes[i] === hash; i++) {
-        if (this.values[i] === value) return true;
+        let at = this.offsets[i], characterIndex = 0;
+        const end = this.offsets[i + 1];
+        while (at < end && characterIndex < value.length) {
+          const first = this.bytes[at++];
+          let code = first;
+          if (first >= 0xf0) code = (first & 7) << 18 | (this.bytes[at++] & 63) << 12 | (this.bytes[at++] & 63) << 6 | this.bytes[at++] & 63;
+          else if (first >= 0xe0) code = (first & 15) << 12 | (this.bytes[at++] & 63) << 6 | this.bytes[at++] & 63;
+          else if (first >= 0xc0) code = (first & 31) << 6 | this.bytes[at++] & 63;
+          if (value.codePointAt(characterIndex) !== code) break;
+          characterIndex += code > 0xffff ? 2 : 1;
+        }
+        if (at === end && characterIndex === value.length) return true;
       }
       return false;
     }
 
     get size() {
-      return this.values.length;
+      return this.hashes.length;
     }
   }
 
@@ -201,22 +233,24 @@
       (Array.isArray(remoteVideos) ? remoteVideos : []).filter(item => typeof item === 'string')
     );
 
-    const handles = [];
-    const channelIds = [];
-    const names = [];
-    totalRemoteCount = Array.isArray(remoteChannels) ? remoteChannels.length : 0;
+    if (remoteChannels !== null) {
+      const handles = [];
+      const channelIds = [];
+      const names = [];
+      totalRemoteCount = Array.isArray(remoteChannels) ? remoteChannels.length : 0;
 
-    for (const item of (Array.isArray(remoteChannels) ? remoteChannels : [])) {
-      if (typeof item !== 'string' || !item.trim()) continue;
-      const key = identity(item);
-      if (key.startsWith('id:')) channelIds.push(key.slice(3));
-      else if (key.startsWith('handle:')) handles.push(key.slice(7));
-      else if (key.startsWith('name:')) names.push(key.slice(5));
+      for (const item of (Array.isArray(remoteChannels) ? remoteChannels : [])) {
+        if (typeof item !== 'string' || !item.trim()) continue;
+        const key = identity(item);
+        if (key.startsWith('id:')) channelIds.push(key.slice(3));
+        else if (key.startsWith('handle:')) handles.push(key.slice(7));
+        else if (key.startsWith('name:')) names.push(key.slice(5));
+      }
+
+      remoteHandles = new CompactExactIndex(handles);
+      remoteChannelIds = new CompactExactIndex(channelIds);
+      remoteNames = new CompactExactIndex(names);
     }
-
-    remoteHandles = new CompactExactIndex(handles);
-    remoteChannelIds = new CompactExactIndex(channelIds);
-    remoteNames = new CompactExactIndex(names);
 
     window.NoSlopSemantic?.initializeDefaults?.();
   }

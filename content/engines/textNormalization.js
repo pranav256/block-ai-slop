@@ -13,6 +13,7 @@
     ['Ο', 'O'], ['Ρ', 'P'], ['Τ', 'T'], ['Χ', 'X'], ['Υ', 'Y'],
     ['А', 'A'], ['Е', 'E'], ['І', 'I'], ['О', 'O'], ['Р', 'P'], ['С', 'C'], ['Х', 'X']
   ]);
+  const HOMOGLYPH_RE = /[аеіорсхΑΒΕΙΚΜΝΟΡΤΧΥАЕІОРСХ]/g;
 
   function normalizeText(value) {
     if (typeof value !== 'string' || !value) return '';
@@ -24,7 +25,7 @@
       .replace(/[“”„‟]/g, '"')
       .replace(/[‘’‚‛]/g, "'");
 
-    text = Array.from(text, char => HOMOGLYPHS.get(char) || char).join('');
+    text = text.replace(HOMOGLYPH_RE, char => HOMOGLYPHS.get(char));
     return text.toLocaleLowerCase().replace(/\s+/g, ' ').trim();
   }
 
