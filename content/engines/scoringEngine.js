@@ -9,9 +9,10 @@
   const SYNTHETIC_TAG = /(?:^|[^\p{L}\p{N}])#(?:ai(?:generat(?:ed|ion)|art|video[sz]?|animation|animated|voice|cover|music|film|movie|drama|story|stories|cat[sz]?|dog[sz]?|animal[sz]?|monkey|asmr|slop)|sora(?:ai)?|klingai|veo[23]?|suno(?:ai)?|midjourney|inteligenciaartificial)(?=$|[^\p{L}\p{N}])/iu;
   const GENRE_TAG = /(?:^|[^\p{L}\p{N}])#(?:minidrama|shortdrama|microdrama|playlet|brainrot)(?=$|[^\p{L}\p{N}])/iu;
   const BROAD_AI_TAG = /(?:^|[^\p{L}\p{N}])#ai(?=$|[^\p{L}\p{N}])/iu;
-  const ANALYSIS = /(?:\b(?:tutorial|review|comparison|compared|comparing|tested|explained|explaining|analysis|analy[sz](?:e|ing|es)|investigat\w*|debunk\w*|fact.check\w*|detect(?:ing|ion|or)s?|recogniz\w*|recognis\w*|reconna[iî]tre|identificar|erkennen|scams?|misinformation|dangers?|copyright|critique|critical|reacting|reaction|behind the scenes|making of)\b|\b(?:how to (?:make|use|spot|identify|create)|why .{0,70}(?:problem|fake|mislead|not realistic)|the (?:problem|truth) (?:with|about))\b|पहचान|ट्यूटोरियल)/iu;
+  const ANALYSIS = /(?:\b(?:tutorial|review(?:ing)?|comparison|compared|comparing|tested|explained|explaining|analysis|analy[sz](?:e|ing|es)|investigat\w*|debunk\w*|fact.check\w*|detect(?:ing|ion|or)s?|recogniz\w*|recognis\w*|reconna[iî]tre|identificar|erkennen|scams?|misinformation|dangers?|copyright|critique|critical|reacting|reaction|behind the scenes|making of)\b|\b(?:how to (?:make|use|spot|identify|create)|why .{0,70}(?:problem|fake|mislead|not realistic)|the (?:problem|truth) (?:with|about))\b|पहचान|ट्यूटोरियल)/iu;
   const PRODUCTION = /(?:\b(?:this|our|the|all|every)\s+(?:\w+\s+){0,3}(?:video|visuals?|frames?|images?|music|songs?|voice|vocals|narration)\b.{0,50}\b(?:generated|created|made|produced|gerad\w*|generad\w*)\b|\b(?:made|created|generated|produced|powered|voiced|narrated)\s+(?:entirely\s+)?(?:with|using|by)\b|\b(?:visuals?|narration|voiceover|vocals?)\s*:)/iu;
   const NEGATION = /(?:\b(?:not|never|no|without|non)[\s-]+(?:\w+[\s-]+){0,2}$|\b(?:do not|don't|does not|doesn't|never)\s+use\s*$|\bfree\s+of\s*$)/iu;
+  const AI_SHORT_FILM = /\bai[\s-]+(?:(?:romance|horror|comedy|fantasy|cinematic|animated|sci[\s-]?fi)[\s-]+)?short[\s-]+films?\b/iu;
 
   function affirmative(text, pattern) {
     const matches = text.matchAll(new RegExp(pattern.source, 'giu'));
@@ -35,7 +36,7 @@
   function disclosureSignal(text, isAnalysis) {
     // Negation applies to a sentence, so a disclaimer cannot suppress a separate admission.
     for (const sentence of text.split(/[.!?\n]+(?=\s|$)/u)) {
-      const generated = affirmative(sentence, GENERATED);
+      const generated = affirmative(sentence, GENERATED) || affirmative(sentence, AI_SHORT_FILM);
       const tool = toolProduction(sentence);
       const production = PRODUCTION.test(sentence);
       const tag = affirmative(sentence, SYNTHETIC_TAG);
@@ -89,7 +90,7 @@
     const keywords = Array.isArray(compiledKeywordsOrOptions) ? compiledKeywordsOrOptions : options.compiledKeywords || [];
     const threshold = Number.isFinite(options.sensitivityThreshold) ? options.sensitivityThreshold : 0.50;
     if (options.blockSyntheticDisclosures !== false && meta.hasAiInfoButton) {
-      return { score: 1, isBlocked: true, reasons: ['YouTube synthetic-media disclosure'], evidence: { source: 'youtube-dom' } };
+      return { score: 1, isBlocked: true, authorship: 'disclosed-synthetic', reasons: ['YouTube synthetic-media disclosure'], evidence: { source: 'youtube-dom', kind: 'platform-disclosure' } };
     }
     // Card text contains menus, accessibility text and sometimes neighbouring videos.
     const text = normalize([...new Set([meta.fullUntruncatedTitle || meta.title, meta.snippet, meta.scriptText, meta.badgeText].filter(Boolean))].join(' ')).slice(0, 12000);
@@ -114,7 +115,7 @@
     }
     // Verification is an identity signal; explicit production disclosures still win.
     if (!signals.length && options.whitelistVerified !== false && meta.isVerified) {
-      return { score: 0, isBlocked: false, reasons: ['Verified creator protected'], evidence: { source: 'youtube-dom' } };
+      return { score: 0, isBlocked: false, authorship: 'unknown', reasons: ['Verified creator protected'], evidence: { source: 'youtube-dom', kind: 'identity' } };
     }
     signals.push(...structuralSignals(text, isAnalysis));
     if (!isAnalysis) {
@@ -141,7 +142,9 @@
     }
     const votes = [...families.values()];
     const score = Number((1 - votes.reduce((remaining, vote) => remaining * (1 - vote), 1)).toFixed(3));
-    return { score, isBlocked: score >= threshold, reasons: [...new Set(signals.map(signal => signal.reason))], evidence: { ...evidence, families: Object.fromEntries(families) } };
+    return { score, isBlocked: score >= threshold, authorship: disclosure ? 'disclosed-synthetic' : 'unknown',
+      reasons: [...new Set(signals.map(signal => signal.reason))],
+      evidence: { ...evidence, kind: disclosure ? 'production-disclosure' : 'filter-policy', families: Object.fromEntries(families) } };
   }
 
   window.NoSlopScoring = {

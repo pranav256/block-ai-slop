@@ -132,6 +132,7 @@ yt-lockup-view-model[data-noslop-status="revealed"] {
 .noslop-title-actions {
   display: inline-flex;
   align-items: center;
+  flex-wrap: wrap;
   gap: 6px;
   margin-left: 6px;
   vertical-align: middle;
@@ -181,6 +182,27 @@ yt-lockup-view-model[data-noslop-status="revealed"] {
   fill: none;
 }
 
+.noslop-title-btn:focus-visible {
+  outline: 2px solid #38bdf8;
+  outline-offset: 2px;
+}
+
+.noslop-title-btn:disabled {
+  cursor: progress;
+  opacity: 0.65;
+}
+
+html:not([dark]) .noslop-title-btn {
+  color: #334155;
+  background-color: #f1f5f9;
+  border-color: #cbd5e1;
+}
+
+html:not([dark]) .noslop-title-btn:hover {
+  color: #0f172a;
+  background-color: #e2e8f0;
+}
+
 /* Toast Notification */
 .noslop-toast {
   position: fixed;
@@ -191,6 +213,8 @@ yt-lockup-view-model[data-noslop-status="revealed"] {
   align-items: center;
   gap: 10px;
   padding: 10px 16px;
+  max-width: min(520px, calc(100vw - 48px));
+  box-sizing: border-box;
   background-color: #0f172a;
   border: 1px solid rgba(255, 255, 255, 0.15);
   border-radius: 6px;
@@ -204,4 +228,8 @@ yt-lockup-view-model[data-noslop-status="revealed"] {
 @keyframes noslopSlideIn {
   from { opacity: 0; transform: translateY(8px); }
   to { opacity: 1; transform: translateY(0); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .noslop-title-actions, .noslop-title-btn, .noslop-toast { animation: none; transition: none; }
 }

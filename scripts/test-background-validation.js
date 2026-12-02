@@ -18,7 +18,7 @@ const chrome = {
   action: { setBadgeBackgroundColor: () => {}, setBadgeText: () => {} }
 };
 
-const sandbox = { chrome, console, fetch: async () => ({ ok: false }), AbortController, TextDecoder, setTimeout, clearTimeout };
+const sandbox = { chrome, console, fetch: async () => ({ ok: false }), AbortController, TextDecoder, URL, setTimeout, clearTimeout };
 vm.createContext(sandbox);
 vm.runInContext(fs.readFileSync('background/background.js', 'utf8'), sandbox);
 
@@ -79,6 +79,18 @@ console.log('Background blocklist validation checks passed.');
   if (sandbox.parseVideoMetadata(html, 'other_video') !== null) throw new Error('Wrong video metadata was accepted');
   if (sandbox.parseVideoMetadata(html.replace('"OK"', '"LOGIN_REQUIRED"'), id) !== null) throw new Error('Restricted video must fail open');
   if (sandbox.parseVideoMetadata('ytInitialPlayerResponse = {broken}', id) !== null) throw new Error('Malformed JSON was accepted');
+  const template = `https://i.ytimg.com/sb/${id}/storyboard3_L$L/$N.jpg?sqp=fixture`;
+  const spec = `${template}|48#27#100#10#10#1000#M$M#small|320#180#100#5#5#2000#M$M#signed`;
+  const storyboard = sandbox.parseStoryboard(spec, id);
+  if (!storyboard || storyboard.width !== 320) throw new Error('Select useful bounded preview resolution');
+  const frames = sandbox.storyboardFrames(storyboard);
+  if (frames.length !== 3 || frames[0].timeSeconds !== 30 || frames[1].timeSeconds !== 100 || frames[2].timeSeconds !== 170) throw new Error('Sample the actual video timeline at three distinct positions');
+  if (frames.some(frame => !frame.url.includes('sigh=signed') || frame.url.includes('$'))) throw new Error('Resolve storyboard placeholders and signature');
+  for (const bad of [template.replace('i.ytimg.com', 'i.ytimg.com.attacker.example'), template.replace(id, 'other_video'), template.replace('https:', 'http:'), template.replace('i.ytimg.com', 'user:password@i.ytimg.com')]) {
+    if (sandbox.parseStoryboard(spec.replace(template, bad), id)) throw new Error('Untrusted storyboard source accepted');
+  }
+  if (sandbox.parseStoryboard(spec.replace('320#180#100#5#5', '9999#180#100#5#5'), id)) throw new Error('Oversized storyboard accepted');
+  if ((await sandbox.inspectVideoFrames('bad')).authorship !== 'unknown') throw new Error('Missing evidence must remain unknown');
   let requests = 0;
   sandbox.fetch = async (url, options) => {
     requests++;

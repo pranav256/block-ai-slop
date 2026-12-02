@@ -1,15 +1,7 @@
-/**
- * NoSlop - Content Script (Orchestrator v5.1)
- * Ultra-low CPU/RAM via IntersectionObserver lazy viewport evaluation.
- * Clean, non-intrusive action buttons near video titles.
- * Frictionless 1-click slop reporting with zero watch-page playback disruption.
- * Verified creator safety and instant placeholder unhiding.
- */
+/** Lazy card filtering, personal overrides and advisory preview inspection. */
 
 (() => {
   'use strict';
-
-  console.log('%c[NoSlop 5.1]%c Active with Lazy Viewport Evaluation & Creator Safety.', 'color: #f43f5e; font-weight: bold', 'color: #94a3b8');
 
   const SENSITIVITY_THRESHOLDS = {
     aggressive: 0.35,
@@ -51,7 +43,6 @@
     enabled: true,
     engineScoring: true,        // Engine 1: Multi-signal heuristic & semantic scoring
     sensitivity: "balanced",
-    engineThumbnails: false,    // Engine 2: DISABLED by default to protect human creators using AI art
     whitelistVerified: true,    // Protects verified human creators (StarTalk, Kurzgesagt, etc.)
     engineCommunity: true,      // Engine 3: Community & curated blocklist consensus
     engineAudioScript: true,    // Engine 4: Script perplexity & repetition analysis
@@ -65,19 +56,24 @@
   };
 
   let evaluationGeneration = 0;
+  let hasIdAllowEntry = false;
   const processingCards = new WeakSet();
   const hydrationRetryCounts = new WeakMap();
   const originalCardStyles = new WeakMap();
+  const inspections = new WeakMap();
   const BLOCK_STYLE_PROPERTIES = ['display', 'height', 'min-height', 'margin', 'padding', 'overflow'];
   let tabCountSyncTimeout = null;
 
   function initializeEngines() {
+    hasIdAllowEntry = (Array.isArray(settings.allowedChannels) ? settings.allowedChannels : []).some(value =>
+      typeof value === 'string' && /(?:^|\/channel\/)UC[a-zA-Z0-9_-]{22}(?:[/?#]|$)/.test(value));
     window.NoSlopCommunity?.init(
       settings.blockedChannels,
-      settings.engineCommunity !== false ? settings.remoteChannels : [],
+      settings.remoteChannels,
       settings.remoteVideos || [],
       settings.allowedChannels
     );
+    settings.remoteChannels = null;
   }
 
   function syncTabCount() {
@@ -178,11 +174,9 @@
       if (preserveRevealed && isRevealed) return;
 
       cardObserver.unobserve(el);
-      el.removeAttribute('data-noslop-sig');
-      el.removeAttribute('data-noslop-status');
-      el.removeAttribute('data-noslop-reason');
-      el.removeAttribute('data-noslop-observed');
-      el.removeAttribute('data-noslop-revealed-video');
+      for (const name of ['sig', 'status', 'reason', 'authorship', 'observed', 'revealed-video']) {
+        el.removeAttribute(`data-noslop-${name}`);
+      }
       clearCardVisualState(el);
       hydrationRetryCounts.delete(el);
     });
@@ -207,45 +201,20 @@
 
   function metadataSignature(meta) {
     return JSON.stringify([meta.videoId, meta.title, meta.fullUntruncatedTitle, meta.channelName,
-      meta.channelHref, meta.snippet, meta.badgeText, meta.isVerified, meta.hasAiInfoButton, meta.isShort,
-      meta.thumbnailImg?.currentSrc || meta.thumbnailImg?.src]);
+      meta.channelHref, meta.snippet, meta.badgeText, meta.isVerified, meta.hasAiInfoButton, meta.isShort]);
   }
 
   function extractMetadata(rootCard) {
-    const titleCandidates = [];
-    let fullUntruncatedTitle = '';
-
     const titleEl = rootCard.querySelector(
       '#video-title, #video-title-link, a.yt-lockup-metadata-view-model-wiz__title, a.yt-lockup-metadata-view-model__title, .ytShortsLockupViewModelHostMetadataTitle, h3 a, h3, ytd-reel-player-header-renderer #title, #overlay h2, .yt-core-attributed-string'
     );
 
-    if (titleEl) {
-      if (titleEl.textContent) titleCandidates.push(titleEl.textContent);
-      const attrTitle = titleEl.getAttribute('title');
-      if (attrTitle) {
-        titleCandidates.push(attrTitle);
-        fullUntruncatedTitle = attrTitle;
-      }
-      const attrAria = titleEl.getAttribute('aria-label');
-      if (attrAria && !titleCandidates.length) {
-        titleCandidates.push(attrAria);
-        if (!fullUntruncatedTitle) fullUntruncatedTitle = attrAria;
-      }
-    }
-
+    const titleText = titleEl?.textContent || '';
+    let fullUntruncatedTitle = titleEl?.getAttribute('title') || (!titleText && titleEl?.getAttribute('aria-label')) || '';
     const watchLink = rootCard.querySelector('a[href*="/watch?v="], a[href*="/shorts/"]');
     let videoId = '';
     if (watchLink) {
-      const linkTitle = watchLink.getAttribute('title');
-      if (linkTitle) {
-        titleCandidates.push(linkTitle);
-        if (!fullUntruncatedTitle) fullUntruncatedTitle = linkTitle;
-      }
-      const linkAria = watchLink.getAttribute('aria-label');
-      if (linkAria && !titleCandidates.length) {
-        titleCandidates.push(linkAria);
-        if (!fullUntruncatedTitle) fullUntruncatedTitle = linkAria;
-      }
+      fullUntruncatedTitle ||= watchLink.getAttribute('title') || (!titleText && watchLink.getAttribute('aria-label')) || '';
       const href = watchLink.getAttribute('href') || '';
       const watchMatch = href.match(/[?&]v=([^&]+)/);
       const shortsMatch = href.match(/\/shorts\/([^/?#]+)/);
@@ -253,7 +222,7 @@
       else if (shortsMatch) videoId = shortsMatch[1];
     }
 
-    const title = (fullUntruncatedTitle || titleCandidates[0] || '').replace(/\s+/g, ' ').trim();
+    const title = (fullUntruncatedTitle || titleText).replace(/\s+/g, ' ').trim();
 
     // 2. Channel Name
     const channelEl = rootCard.querySelector(
@@ -279,7 +248,6 @@
       'ytd-badge-supported-renderer, yt-badge-view-model, .ytBadgeViewModelHost, .badge-shape'
     )).map(b => b.textContent).join(' ');
 
-    const cardText = (rootCard.textContent || '').replace(/\s+/g, ' ').trim();
     const hasAiInfoButton = Boolean(rootCard.querySelector(
       'button[aria-label="AI content" i], button[aria-label*="AI-generated" i], button[aria-label*="Altered or synthetic" i], [role="button"][aria-label="AI content" i], yt-badge-view-model[aria-label*="AI-generated" i], .ytBadgeViewModelHost[aria-label*="AI-generated" i]'
     )) || /(?:^|\s)(?:AI content|AI-generated|Altered or synthetic content)(?:$|\s)/i.test(badgeText);
@@ -289,8 +257,6 @@
       rootCard.closest('ytd-reel-shelf-renderer, ytd-rich-shelf-renderer[is-shorts]') ||
       rootCard.querySelector('a[href*="/shorts/"]')
     );
-
-    const thumbnailImg = rootCard.querySelector('#thumbnail img, ytd-thumbnail img, yt-image img');
 
     return {
       title,
@@ -303,10 +269,8 @@
       snippet,
       scriptText: snippet,
       badgeText,
-      cardText,
       hasAiInfoButton,
-      isShort,
-      thumbnailImg
+      isShort
     };
   }
 
@@ -350,8 +314,6 @@
       return { isBlocked: false, score: 0.0, reason: 'User Allowlist' };
     }
 
-    const hasIdAllowEntry = (Array.isArray(settings.allowedChannels) ? settings.allowedChannels : []).some(value =>
-      typeof value === 'string' && /(?:^|\/channel\/)UC[a-zA-Z0-9_-]{22}(?:[/?#]|$)/.test(value));
     if (enrich && !channelIdHref && hasIdAllowEntry) {
       const enriched = await enrichVideoMetadata(meta);
       if (enriched) return evaluateVideo(enriched, { enrich: false });
@@ -362,7 +324,7 @@
       return { isBlocked: true, score: 1.0, reason: 'User Blacklist' };
     }
     if (settings.engineScoring !== false && settings.blockSyntheticDisclosures !== false && meta.hasAiInfoButton) {
-      return { isBlocked: true, score: 1.0, reason: 'YouTube synthetic-media disclosure' };
+      return { isBlocked: true, score: 1.0, authorship: 'disclosed-synthetic', reason: 'YouTube synthetic-media disclosure' };
     }
 
     // 1. Engine 3: Community & Curated Blocklist Consensus (Exact indexed lookup)
@@ -382,26 +344,19 @@
 
     // 2. Engine 1: Multi-Signal Heuristic Scoring
     if (settings.engineScoring !== false && window.NoSlopScoring) {
-      const scoreFn = (typeof window.NoSlopScoring.calculateScore === 'function')
-        ? window.NoSlopScoring.calculateScore
-        : (typeof window.NoSlopScoring.calculate === 'function' ? window.NoSlopScoring.calculate : null);
-
-      if (scoreFn) {
-        const scoringResult = scoreFn(meta, {
-          sensitivityThreshold: threshold,
-          whitelistVerified: settings.whitelistVerified !== false,
-          blockSyntheticDisclosures: settings.blockSyntheticDisclosures !== false
-        });
-        textScore = scoringResult?.score || 0;
-
-        // If AI Shorts filter is toggled, enforce stricter sensitivity (0.40) on shorts, but NEVER blanket block clean human videos
-        if (scoringResult && scoringResult.score >= threshold) {
-          return {
-            isBlocked: true,
-            score: scoringResult.score,
-            reason: (scoringResult.reasons && scoringResult.reasons.join(' + ')) || 'High AI Probability'
-          };
-        }
+      const scoringResult = window.NoSlopScoring.calculateScore(meta, {
+        sensitivityThreshold: threshold,
+        whitelistVerified: settings.whitelistVerified !== false,
+        blockSyntheticDisclosures: settings.blockSyntheticDisclosures !== false
+      });
+      textScore = scoringResult.score;
+      if (scoringResult.score >= threshold) {
+        return {
+          isBlocked: true,
+          score: scoringResult.score,
+          authorship: scoringResult.authorship,
+          reason: scoringResult.reasons.join(' + ') || 'Filtering evidence'
+        };
       }
     }
 
@@ -421,25 +376,13 @@
       }
     }
 
-    // 4. Engine 2: Thumbnail Vision Texture Scanner (Disabled by default to protect human creators)
-    if (!protectedCreator && settings.engineThumbnails && window.NoSlopVision && meta.thumbnailImg) {
-      const visionResult = await window.NoSlopVision.scanThumbnail(meta.thumbnailImg);
-      if (visionResult?.score >= Math.max(threshold, 0.70)) {
-        return {
-          isBlocked: true,
-          score: visionResult.score,
-          reason: `AI Thumbnail Vision (${visionResult.reason})`
-        };
-      }
-    }
-
     if (enrich && /^[a-zA-Z0-9_-]{11}$/.test(meta.videoId || '') &&
         (settings.engineScoring !== false || settings.engineCommunity !== false)) {
       const enriched = await enrichVideoMetadata(meta);
       if (enriched) return evaluateVideo(enriched, { enrich: false });
     }
 
-    return { isBlocked: false, score: 0.0, reason: protectedCreator ? 'Verified creator protected' : 'Clean' };
+    return { isBlocked: false, score: 0.0, authorship: 'unknown', reason: protectedCreator ? 'Verified creator protected' : 'Insufficient evidence' };
   }
 
   function applyBlock(rootCard, meta, reason = 'AI Content') {
@@ -517,9 +460,26 @@
     scheduleTabCountSync();
   }
 
-  /**
-   * Action buttons: Placed unobtrusively near title/3-dots, 1-Click Auto-Block & Report
-   */
+  function renderInspection(rootCard) {
+    const button = rootCard.querySelector('[data-noslop-inspect]');
+    if (!button) return;
+    const result = inspections.get(rootCard);
+    const checking = result?.status === 'checking';
+    button.disabled = checking;
+    button.setAttribute('aria-busy', String(checking));
+    if (result) rootCard.dataset.noslopMedia = result.status === 'timeout' ? 'unavailable' : result.status;
+    else rootCard.removeAttribute('data-noslop-media');
+    if (result?.status === 'analyzed') {
+      button.textContent = result.frameScores.every(score => score >= 0.9) ? 'High visual signal' : 'Inconclusive';
+      button.title = `Visual model scores: ${result.frameScores.map(score => score.toFixed(3)).join(', ')}. ${result.reason} Scores are not authorship probabilities.`;
+      rootCard.dataset.noslopMediaScores = JSON.stringify(result.frameScores);
+    } else {
+      rootCard.removeAttribute('data-noslop-media-scores');
+      button.textContent = checking ? 'Checking…' : result?.status === 'timeout' ? 'Try again' : result ? 'Unavailable' : 'Check video';
+      button.title = result?.reason || 'Inspect three video preview frames locally. Model evidence is inconclusive; it never automatically hides a video.';
+    }
+  }
+
   function injectQuickBlockAction(rootCard, meta) {
     if (!rootCard || rootCard.querySelector('.noslop-title-actions')) return;
 
@@ -603,11 +563,46 @@
 
     actionContainer.appendChild(reportBtn);
 
+    const inspectBtn = document.createElement('button');
+    inspectBtn.className = 'noslop-title-btn';
+    inspectBtn.dataset.noslopInspect = 'true';
+    inspectBtn.type = 'button';
+    inspectBtn.setAttribute('aria-live', 'polite');
+    inspectBtn.addEventListener('click', event => {
+      event.preventDefault();
+      event.stopPropagation();
+      const current = extractMetadata(rootCard);
+      if (!/^[a-zA-Z0-9_-]{11}$/.test(current.videoId)) {
+        inspections.set(rootCard, { videoId: current.videoId, status: 'unavailable', reason: 'This card does not have an inspectable video ID.' });
+        renderInspection(rootCard);
+        return;
+      }
+      const job = { videoId: current.videoId, status: 'checking' };
+      inspections.set(rootCard, job);
+      renderInspection(rootCard);
+      const finish = result => {
+        clearTimeout(timeout);
+        if (inspections.get(rootCard) !== job || !rootCard.isConnected || extractMetadata(rootCard).videoId !== current.videoId) return;
+        const outcome = result || { status: 'unavailable', reason: 'Optional local model unavailable. Run node scripts/setup-media.js, reload the extension and try again.' };
+        inspections.set(rootCard, { ...outcome, videoId: current.videoId });
+        renderInspection(rootCard);
+        if (outcome.status === 'analyzed') {
+          showToast(outcome.frameScores.every(score => score >= 0.9) ? 'Generated-looking frames detected. Authorship remains unverified; use the Slop button to choose whether to block.' : 'The sampled frames do not establish whether this video is AI-generated.');
+        } else if (outcome.status !== 'timeout') showToast(outcome.reason);
+      };
+      const timeout = setTimeout(() => finish({ status: 'timeout', reason: 'Frame inspection timed out.' }), 30000);
+      try {
+        chrome.runtime.sendMessage({ action: 'inspectVideoFrames', videoId: current.videoId }, result => finish(chrome.runtime.lastError ? null : result));
+      } catch { finish(null); }
+    });
+    actionContainer.appendChild(inspectBtn);
+
     if (targetMenu) {
       targetMenu.insertBefore(actionContainer, targetMenu.firstChild);
     } else {
       container.appendChild(actionContainer);
     }
+    renderInspection(rootCard);
   }
 
   function addChannelToBlocklist(channelName) {
@@ -630,6 +625,7 @@
 
     const toast = document.createElement('div');
     toast.className = 'noslop-toast';
+    toast.setAttribute('role', 'status');
     toast.textContent = message;
     document.body.appendChild(toast);
 
@@ -680,7 +676,10 @@
 
     const sig = metadataSignature(meta);
     if (rootCard.dataset.noslopSig === sig &&
-        (rootCard.dataset.noslopStatus === 'clean' || rootCard.dataset.noslopStatus === 'blocked')) return;
+        (rootCard.dataset.noslopStatus === 'clean' || rootCard.dataset.noslopStatus === 'blocked')) {
+      if (rootCard.dataset.noslopStatus === 'clean' && meta.channelName) injectQuickBlockAction(rootCard, meta);
+      return;
+    }
 
     if (processingCards.has(rootCard)) return;
     processingCards.add(rootCard);
@@ -688,7 +687,13 @@
 
     const previousVideo = rootCard.dataset.noslopVideo;
     const currentVideo = meta.videoId || meta.title;
-    if (previousVideo !== currentVideo) rootCard.removeAttribute('data-noslop-counted');
+    if (previousVideo !== currentVideo) {
+      rootCard.removeAttribute('data-noslop-counted');
+      rootCard.removeAttribute('data-noslop-media');
+      rootCard.removeAttribute('data-noslop-media-scores');
+      if (inspections.get(rootCard)?.videoId !== currentVideo) inspections.delete(rootCard);
+      renderInspection(rootCard);
+    }
     rootCard.dataset.noslopVideo = currentVideo;
     rootCard.dataset.noslopSig = sig;
 
@@ -715,6 +720,8 @@
         setTimeout(() => processCard(rootCard), 0);
         return;
       }
+
+      rootCard.dataset.noslopAuthorship = evalResult.authorship || 'unknown';
 
       if (evalResult.isBlocked) {
         applyBlock(rootCard, meta, evalResult.reason);
@@ -775,115 +782,92 @@
       if (!rootCard || !rootCard.isConnected || roots.has(rootCard)) continue;
       roots.add(rootCard);
 
-      if (isElementInViewport(rootCard)) {
-        processCard(rootCard);
-      } else if (!rootCard.dataset.noslopObserved) {
-        rootCard.dataset.noslopObserved = 'true';
-        cardObserver.observe(rootCard);
-      }
+      scheduleCard(rootCard);
     }
 
     scheduleTabCountSync();
   }
 
-  // DOM Mutation Observer (debounced, ignores NoSlop's own nodes to prevent feedback loops)
+  function scheduleCard(rootCard) {
+    if (isElementInViewport(rootCard)) {
+      processCard(rootCard);
+    } else if (!rootCard.dataset.noslopObserved) {
+      rootCard.dataset.noslopObserved = 'true';
+      cardObserver.observe(rootCard);
+    }
+  }
+
+  // Only changed cards need work; player/chat/clock updates must not rescan the feed.
   let debounceTimeout = null;
+  const dirtyCards = new Set();
+  const OWN_UI = '.noslop-title-actions, .noslop-placeholder, .noslop-toast';
+  function markDirty(element, includeChildren = false) {
+    if (!element?.closest || element.closest(OWN_UI)) return;
+    if (element.matches(CARD_SELECTOR_TEXT) || element.closest(CARD_SELECTOR_TEXT)) {
+      const root = findRootCard(element);
+      if (root) dirtyCards.add(root);
+    }
+    if (includeChildren) {
+      for (const card of element.querySelectorAll(CARD_SELECTOR_TEXT)) {
+        const root = findRootCard(card);
+        if (root) dirtyCards.add(root);
+      }
+    }
+  }
   const observer = new MutationObserver((mutations) => {
-    let hasExternalNodes = false;
+    if (!settings.enabled) return;
+    let removedCard = false;
     for (let i = 0; i < mutations.length; i++) {
       const m = mutations[i];
+      const target = m.target.nodeType === 1 ? m.target : m.target.parentElement;
+      if (target?.closest(OWN_UI)) continue;
+      markDirty(target);
       if (m.type === 'childList') {
-        for (let j = 0; j < m.addedNodes.length; j++) {
-          const n = m.addedNodes[j];
-          if (n.nodeType === 3 && m.target.closest?.(CARD_SELECTOR_TEXT) &&
-              !m.target.closest('.noslop-title-actions, .noslop-placeholder, .noslop-toast')) {
-            hasExternalNodes = true;
-            break;
+        for (const node of m.addedNodes) if (node.nodeType === 1) markDirty(node, true);
+        for (const node of m.removedNodes) {
+          if (node.nodeType !== 1 || node.matches(OWN_UI)) continue;
+          if (node.matches(CARD_SELECTOR_TEXT)) {
+            cardObserver.unobserve(node);
+            node.removeAttribute('data-noslop-observed');
+            removedCard = true;
           }
-          if (n.nodeType === 1) {
-            const cl = n.classList;
-            if (cl && (cl.contains('noslop-title-actions') || cl.contains('noslop-placeholder') || cl.contains('noslop-toast') || cl.contains('noslop-hidden') || cl.contains('noslop-revealed'))) {
-              continue;
-            }
-            hasExternalNodes = true;
-            break;
-          }
-        }
-        if (!hasExternalNodes) {
-          for (let j = 0; j < m.removedNodes.length; j++) {
-            const n = m.removedNodes[j];
-            if (n.nodeType === 1 && (
-              n.matches?.(CARD_SELECTOR_TEXT) ||
-              n.querySelector?.('[data-noslop-status="blocked"]')
-            )) {
-              hasExternalNodes = true;
-              break;
-            }
+          for (const card of node.querySelectorAll('[data-noslop-observed], [data-noslop-status]')) {
+            cardObserver.unobserve(card);
+            card.removeAttribute('data-noslop-observed');
+            removedCard = true;
           }
         }
       }
-      if (m.type === 'characterData') {
-        const parent = m.target.parentElement;
-        if (parent?.closest(CARD_SELECTOR_TEXT) &&
-            !parent.closest('.noslop-title-actions, .noslop-placeholder, .noslop-toast')) {
-          hasExternalNodes = true;
-        }
-      }
-      if (m.type === 'attributes') {
-        const target = m.target;
-        if (target.closest?.(CARD_SELECTOR_TEXT) &&
-            !target.closest('.noslop-title-actions, .noslop-placeholder, .noslop-toast')) {
-          hasExternalNodes = true;
-        }
-      }
-      if (hasExternalNodes) break;
     }
-    if (!hasExternalNodes) return;
-
-    if (debounceTimeout) clearTimeout(debounceTimeout);
-    debounceTimeout = setTimeout(scanFeed, 150);
+    if (removedCard) scheduleTabCountSync();
+    if (!dirtyCards.size || debounceTimeout) return;
+    debounceTimeout = setTimeout(() => {
+      debounceTimeout = null;
+      const cards = [...dirtyCards];
+      dirtyCards.clear();
+      if (!settings.enabled) return;
+      for (const card of cards) if (card.isConnected) scheduleCard(card);
+    }, 50);
   });
 
-  if (document.body) {
-    observer.observe(document.body, {
-      childList: true,
-      subtree: true,
-      characterData: true,
-      attributes: true,
+  function startObserving() {
+    observer.observe(document.body || document.documentElement, {
+      childList: true, subtree: true, characterData: true, attributes: true,
       attributeFilter: ['title', 'aria-label', 'href']
     });
     scanFeed();
-  } else {
-    document.addEventListener('DOMContentLoaded', () => {
-      observer.observe(document.body || document.documentElement, {
-        childList: true,
-        subtree: true,
-        characterData: true,
-        attributes: true,
-        attributeFilter: ['title', 'aria-label', 'href']
-      });
-      scanFeed();
+  }
+  if (document.body) startObserving();
+  else document.addEventListener('DOMContentLoaded', startObserving);
+
+  let feedScanTimeout;
+  for (const event of ['yt-navigate-finish', 'yt-page-data-updated', 'spfdone', 'popstate']) {
+    window.addEventListener(event, () => {
+      if (event === 'yt-navigate-finish' || event === 'popstate') resetAllCards();
+      clearTimeout(feedScanTimeout);
+      feedScanTimeout = setTimeout(scanFeed, 100);
     });
   }
-
-  // Handle YouTube SPA page transitions & dynamic feed updates
-  window.addEventListener('yt-navigate-finish', () => {
-    resetAllCards();
-    setTimeout(scanFeed, 100);
-    setTimeout(scanFeed, 500);
-    setTimeout(scanFeed, 1200);
-  });
-
-  window.addEventListener('yt-page-data-updated', () => {
-    setTimeout(scanFeed, 100);
-    setTimeout(scanFeed, 500);
-  });
-
-  window.addEventListener('spfdone', scanFeed);
-  window.addEventListener('popstate', () => {
-    resetAllCards();
-    setTimeout(scanFeed, 150);
-  });
 
   loadSettings();
 })();

@@ -1,7 +1,4 @@
-/**
- * NoSlop - Background Service Worker (v5.1)
- * Handles storage initialization, badge counters, and optional model training-data sync.
- */
+/** Storage, community sync, tab counters and bounded local video inspection. */
 
 const GITHUB_TRAINING_DATA_URL = 'https://raw.githubusercontent.com/pranav256/block-ai-slop/main/community-blocklist.json';
 const TRAINING_SYNC_ALARM = 'noslop-training-sync';
@@ -38,12 +35,89 @@ function parseVideoMetadata(html, videoId) {
           title: typeof details.title === 'string' ? details.title.slice(0, 512) : '',
           channelName: typeof details.author === 'string' ? details.author.slice(0, 200) : '',
           channelId: /^UC[a-zA-Z0-9_-]{22}$/.test(details.channelId || '') ? details.channelId : '',
-          description: typeof details.shortDescription === 'string' ? details.shortDescription.slice(0, 16000) : ''
+          description: typeof details.shortDescription === 'string' ? details.shortDescription.slice(0, 16000) : '',
+          storyboard: parseStoryboard(player.storyboards?.playerStoryboardSpecRenderer?.spec, videoId)
         };
       } catch { return null; }
     }
   }
   return null;
+}
+
+function parseStoryboard(spec, videoId) {
+  if (typeof spec !== 'string' || spec.length > 16000 || !VIDEO_ID_RE.test(videoId)) return null;
+  const [template, ...levels] = spec.split('|');
+  let base;
+  try { base = new URL(template); } catch { return null; }
+  if (base.protocol !== 'https:' || !/(^|\.)ytimg\.com$/.test(base.hostname) ||
+      !base.pathname.startsWith(`/sb/${videoId}/`) || base.username || base.password || base.port) return null;
+  const candidates = levels.map((level, index) => {
+    const parts = level.split('#');
+    const [width, height, count, columns, rows, interval] = parts.slice(0, 6).map(Number);
+    if (![width, height, count, columns, rows, interval].every(Number.isSafeInteger) ||
+        width < 160 || height < 90 || width > 1280 || height > 720 || count < 3 || count > 100000 ||
+        columns < 1 || columns > 10 || rows < 1 || rows > 10 || width * columns > 4096 || height * rows > 4096 ||
+        interval <= 0 || !parts[6] || !parts[7]) return null;
+    return { width, height, count, columns, rows, interval, name: parts[6], signature: parts[7], level: index };
+  }).filter(Boolean).sort((a,b) => a.width - b.width);
+  const level = candidates.find(candidate => candidate.height >= 160) || candidates[0];
+  if (!level) return null;
+  return { template, ...level };
+}
+
+function storyboardFrames(storyboard) {
+  if (!storyboard) return [];
+  return [0.15, 0.50, 0.85].map(fraction => {
+    const frame = Math.min(storyboard.count - 1, Math.floor(storyboard.count * fraction));
+    const grid = Math.floor(frame / (storyboard.columns * storyboard.rows));
+    const cell = frame % (storyboard.columns * storyboard.rows);
+    const name = storyboard.name.replace(/\$M/g, String(grid));
+    const url = new URL(storyboard.template.replace(/\$L/g, String(storyboard.level)).replace(/\$N/g, name).replace(/\$M/g, String(grid)));
+    url.searchParams.set('sigh', storyboard.signature);
+    return { url: url.href, x: cell % storyboard.columns * storyboard.width,
+      y: Math.floor(cell / storyboard.columns) * storyboard.height, width: storyboard.width, height: storyboard.height,
+      timeSeconds: frame * storyboard.interval / 1000 };
+  });
+}
+
+let mediaBusy = false;
+let mediaDocumentPromise = null;
+let mediaCloseTimeout = null;
+const mediaResults = new Map();
+async function inspectVideoFrames(videoId) {
+  const unknown = reason => ({ videoId, authorship: 'unknown', status: 'unavailable', reason });
+  if (typeof videoId !== 'string' || !VIDEO_ID_RE.test(videoId)) return unknown('Invalid video ID');
+  if (mediaResults.has(videoId)) return mediaResults.get(videoId);
+  if (mediaBusy) return unknown('Another video is being checked; try again shortly.');
+  mediaBusy = true;
+  clearTimeout(mediaCloseTimeout);
+  try {
+    const metadata = await getVideoMetadata(videoId);
+    const frames = storyboardFrames(metadata?.storyboard);
+    if (frames.length < 3) return unknown('YouTube did not provide usable preview frames.');
+    if (!chrome.offscreen?.createDocument) return unknown('This browser cannot run the local frame inspector.');
+    if (!mediaDocumentPromise) {
+      mediaDocumentPromise = (async () => {
+        const contexts = await chrome.runtime.getContexts({ contextTypes: ['OFFSCREEN_DOCUMENT'], documentUrls: [chrome.runtime.getURL('media/offscreen.html')] });
+        if (!contexts.length) await chrome.offscreen.createDocument({ url: 'media/offscreen.html', reasons: ['WORKERS'], justification: 'Run user-requested local video-frame analysis in a disposable worker.' });
+      })().catch(error => { mediaDocumentPromise = null; throw error; });
+    }
+    await mediaDocumentPromise;
+    const result = await chrome.runtime.sendMessage({ target: 'noslop-media', videoId, frames });
+    if (!result || result.videoId !== videoId) return unknown('Frame inspection did not return a result.');
+    if (result.status === 'analyzed') {
+      if (mediaResults.size >= 32) mediaResults.delete(mediaResults.keys().next().value);
+      mediaResults.set(videoId, result);
+    }
+    return result;
+  } catch { return unknown('Local frame analysis is unavailable. Check that the optional model is installed.'); }
+  finally {
+    mediaBusy = false;
+    mediaCloseTimeout = setTimeout(async () => {
+      mediaDocumentPromise = null;
+      try { await chrome.offscreen.closeDocument(); } catch { /* Already closed. */ }
+    }, 15000);
+  }
 }
 
 async function fetchVideoMetadata(videoId) {
@@ -111,7 +185,6 @@ const DEFAULT_SETTINGS = {
   enabled: true,
   engineScoring: true,        // Engine 1
   sensitivity: "balanced",
-  engineThumbnails: false,    // Engine 2: DISABLED by default (human creators use AI thumbnails)
   engineCommunity: true,      // Enables exact community channel/video matching
   engineAudioScript: true,
   blockShorts: false,         // FALSE by default: only AI slop shorts are blocked, human shorts stay
@@ -137,7 +210,6 @@ async function ensureLocalTrainingData() {
             communityVersion: json.version,
             lastCommunitySync: json.updatedAt
           });
-           console.log(`[NoSlop Background] Loaded ${json.channels.length} community entries.`);
         }
       }
     }
@@ -188,7 +260,6 @@ chrome.runtime.onInstalled.addListener(async () => {
     }
   }
 
-  toSet.engineThumbnails = false;
   await chrome.storage.sync.set(toSet);
   chrome.action.setBadgeBackgroundColor({ color: '#f43f5e' });
 
@@ -233,7 +304,6 @@ async function syncTrainingData() {
         communityVersion: data.version,
         lastCommunitySync: data.updatedAt
       });
-       console.log(`[NoSlop Background] Synced ${data.channels.length} model training examples from GitHub.`);
       return { success: true, count: data.channels.length };
     }
     if (data) return { success: false, status: 'stale', version: data.version };
@@ -257,7 +327,7 @@ chrome.tabs.onRemoved.addListener((tabId) => {
   tabCounts.delete(tabId);
 });
 
-// Buffered stats accumulator to eliminate chrome.storage quota limits completely
+// Batch counter writes instead of writing storage for every card.
 let pendingBlockedCount = 0;
 let statsFlushTimeout = null;
 
@@ -286,6 +356,11 @@ function setTabCount(tabId, count) {
 }
 
 chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
+  if (message.target === 'noslop-media') return;
+  if (message.action === 'inspectVideoFrames') {
+    inspectVideoFrames(message.videoId).then(sendResponse);
+    return true;
+  }
   if (message.action === 'getVideoMetadata') {
     getVideoMetadata(message.videoId).then(sendResponse);
     return true;

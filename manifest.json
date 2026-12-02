@@ -1,18 +1,17 @@
 {
   "manifest_version": 3,
   "name": "NoSlop - AI Video Blocker for YouTube",
-  "version": "5.1.0",
-  "description": "Detect low-effort AI content on YouTube with local statistical scoring and optional model training data.",
+  "version": "5.2.0",
+  "description": "Filter generated-content signals on YouTube locally, with optional video-frame inspection and personal channel rules.",
   "permissions": [
     "storage",
     "unlimitedStorage",
-    "tabs",
-    "alarms"
+    "alarms",
+    "offscreen"
   ],
   "host_permissions": [
     "*://*.youtube.com/*",
-    "*://*.ytimg.com/*",
-    "*://*.ggpht.com/*"
+    "*://*.ytimg.com/*"
   ],
   "action": {
     "default_popup": "popup/popup.html",
@@ -25,6 +24,9 @@
   "background": {
     "service_worker": "background/background.js"
   },
+  "content_security_policy": {
+    "extension_pages": "script-src 'self' 'wasm-unsafe-eval'; object-src 'self'"
+  },
   "content_scripts": [
     {
       "matches": [
@@ -36,7 +38,6 @@
         "content/engines/semanticEngine.js",
         "content/engines/communityEngine.js",
         "content/engines/scoringEngine.js",
-        "content/engines/thumbnailEngine.js",
         "content/engines/audioScriptEngine.js",
         "content/content.js"
       ],
