@@ -1,7 +1,4 @@
-/**
- * NoSlop - Popup Script (v5.1)
- * Protects legitimate human creators talking about AI while eliminating true AI slop mills.
- */
+/** Popup settings, local counters and personal channel lists. */
 
 document.addEventListener('DOMContentLoaded', () => {
   const masterToggle = document.getElementById('masterToggle');
@@ -9,11 +6,13 @@ document.addEventListener('DOMContentLoaded', () => {
   const tabCountEl = document.getElementById('tabCount');
   const totalCountEl = document.getElementById('totalCount');
 
-  // Engine Toggles
-  const toggleEngineScoring = document.getElementById('toggleEngineScoring');
-  const toggleEngineCommunity = document.getElementById('toggleEngineCommunity');
-  const toggleEngineAudioScript = document.getElementById('toggleEngineAudioScript');
-  const toggleEngineThumbnails = document.getElementById('toggleEngineThumbnails');
+  const toggles = [
+    ['engineScoring', document.getElementById('toggleEngineScoring'), true],
+    ['engineCommunity', document.getElementById('toggleEngineCommunity'), true],
+    ['engineAudioScript', document.getElementById('toggleEngineAudioScript'), true],
+    ['blockShorts', document.getElementById('toggleShorts'), false],
+    ['placeholderMode', document.getElementById('togglePlaceholder'), false]
+  ];
   const segmentBtns = document.querySelectorAll('.segment-btn');
 
   // Training Data Sync Elements
@@ -22,17 +21,8 @@ document.addEventListener('DOMContentLoaded', () => {
   const syncStatus = document.getElementById('syncStatus');
   const lastSyncTime = document.getElementById('lastSyncTime');
 
-  // Creator Safety & Preferences
-  const toggleShorts = document.getElementById('toggleShorts');
-  const togglePlaceholder = document.getElementById('togglePlaceholder');
-
-  // Lists
-  const channelList = document.getElementById('channelList');
-  const newChannelInput = document.getElementById('newChannelInput');
-  const addChannelBtn = document.getElementById('addChannelBtn');
-  const allowedChannelList = document.getElementById('allowedChannelList');
-  const newAllowedChannelInput = document.getElementById('newAllowedChannelInput');
-  const addAllowedChannelBtn = document.getElementById('addAllowedChannelBtn');
+  const renderChannels = channelEditor('blockedChannels', 'channelList', 'newChannelInput', 'addChannelBtn');
+  const renderAllowedChannels = channelEditor('allowedChannels', 'allowedChannelList', 'newAllowedChannelInput', 'addAllowedChannelBtn');
 
   const resetDefaultsBtn = document.getElementById('resetDefaultsBtn');
   let currentSettings = {};
@@ -45,30 +35,17 @@ document.addEventListener('DOMContentLoaded', () => {
       masterToggle.checked = isEnabled;
       updateStatusDisplay(isEnabled);
 
-      // Engine 1
-      toggleEngineScoring.checked = currentSettings.engineScoring !== false;
+      for (const [key, input, defaultOn] of toggles) {
+        input.checked = defaultOn ? currentSettings[key] !== false : Boolean(currentSettings[key]);
+      }
       const sensitivity = currentSettings.sensitivity || 'balanced';
       segmentBtns.forEach(btn => {
         btn.classList.toggle('active', btn.dataset.val === sensitivity);
       });
 
-      // Engines 2, 3, 4
-      toggleEngineCommunity.checked = currentSettings.engineCommunity !== false;
-      toggleEngineAudioScript.checked = currentSettings.engineAudioScript !== false;
-      toggleEngineThumbnails.checked = Boolean(currentSettings.engineThumbnails); // False by default!
-
-      // Creator Safety & Preferences
-      toggleShorts.checked = Boolean(currentSettings.blockShorts);
-      togglePlaceholder.checked = Boolean(currentSettings.placeholderMode);
-
-      // Stats (stored efficiently in chrome.storage.local)
-      chrome.storage.local.get(['stats'], (localData) => {
+      chrome.storage.local.get(['stats', 'remoteChannels', 'lastCommunitySync'], (localData) => {
         const total = localData?.stats?.totalBlocked || currentSettings.stats?.totalBlocked || 0;
         totalCountEl.textContent = total.toLocaleString();
-      });
-
-      // Training data stats from local storage
-      chrome.storage.local.get(['remoteChannels', 'lastCommunitySync'], (localData) => {
         const remoteCount = Array.isArray(localData?.remoteChannels) ? localData.remoteChannels.length : 0;
         communityCountBadge.textContent = `${remoteCount.toLocaleString()} Entries`;
 
@@ -97,13 +74,8 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   function updateStatusDisplay(isEnabled) {
-    if (isEnabled) {
-      statusBadge.textContent = 'Active';
-      statusBadge.classList.remove('paused');
-    } else {
-      statusBadge.textContent = 'Paused';
-      statusBadge.classList.add('paused');
-    }
+    statusBadge.textContent = isEnabled ? 'Active' : 'Paused';
+    statusBadge.classList.toggle('paused', !isEnabled);
   }
 
   masterToggle.addEventListener('change', () => {
@@ -112,9 +84,9 @@ document.addEventListener('DOMContentLoaded', () => {
     chrome.storage.sync.set({ enabled: isEnabled });
   });
 
-  toggleEngineScoring.addEventListener('change', () => {
-    chrome.storage.sync.set({ engineScoring: toggleEngineScoring.checked });
-  });
+  for (const [key, input] of toggles) {
+    input.addEventListener('change', () => chrome.storage.sync.set({ [key]: input.checked }));
+  }
 
   segmentBtns.forEach(btn => {
     btn.addEventListener('click', () => {
@@ -122,26 +94,6 @@ document.addEventListener('DOMContentLoaded', () => {
       btn.classList.add('active');
       chrome.storage.sync.set({ sensitivity: btn.dataset.val });
     });
-  });
-
-  toggleEngineCommunity.addEventListener('change', () => {
-    chrome.storage.sync.set({ engineCommunity: toggleEngineCommunity.checked });
-  });
-
-  toggleEngineAudioScript.addEventListener('change', () => {
-    chrome.storage.sync.set({ engineAudioScript: toggleEngineAudioScript.checked });
-  });
-
-  toggleEngineThumbnails.addEventListener('change', () => {
-    chrome.storage.sync.set({ engineThumbnails: toggleEngineThumbnails.checked });
-  });
-
-  toggleShorts.addEventListener('change', () => {
-    chrome.storage.sync.set({ blockShorts: toggleShorts.checked });
-  });
-
-  togglePlaceholder.addEventListener('change', () => {
-    chrome.storage.sync.set({ placeholderMode: togglePlaceholder.checked });
   });
 
   syncNowBtn.addEventListener('click', () => {
@@ -178,119 +130,55 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   }
 
-  function renderChannels(channels) {
-    channelList.innerHTML = '';
-    if (!channels || channels.length === 0) {
-      channelList.innerHTML = '<span class="empty-state">No custom blocked channels. Curated list is active.</span>';
-      return;
-    }
-
-    channels.forEach((channel, index) => {
-      const item = document.createElement('div');
-      item.className = 'channel-item';
-
-      const label = document.createElement('span');
-      label.textContent = channel;
-
-      const delBtn = document.createElement('button');
-      delBtn.className = 'channel-delete-btn';
-      delBtn.type = 'button';
-      delBtn.title = `Unblock "${channel}"`;
-      delBtn.innerHTML = `
-        <svg viewBox="0 0 24 24">
-          <polyline points="3 6 5 6 21 6"></polyline>
-          <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
-        </svg>
-      `;
-
-      delBtn.addEventListener('click', () => {
-        channels.splice(index, 1);
-        chrome.storage.sync.set({ blockedChannels: channels }, () => {
-          renderChannels(channels);
-        });
-      });
-
-      item.appendChild(label);
-      item.appendChild(delBtn);
-      channelList.appendChild(item);
-    });
-  }
-
-  function renderAllowedChannels(channels) {
-    allowedChannelList.innerHTML = '';
-    if (!channels || channels.length === 0) {
-      allowedChannelList.innerHTML = '<span class="empty-state">No allowlisted channels.</span>';
-      return;
-    }
-
-    channels.forEach((channel, index) => {
-      const item = document.createElement('div');
-      item.className = 'channel-item';
-
-      const label = document.createElement('span');
-      label.textContent = channel;
-
-      const delBtn = document.createElement('button');
-      delBtn.className = 'channel-delete-btn';
-      delBtn.type = 'button';
-      delBtn.title = `Remove allowlist entry "${channel}"`;
-      delBtn.innerHTML = `
-        <svg viewBox="0 0 24 24">
-          <line x1="18" y1="6" x2="6" y2="18"></line>
-          <line x1="6" y1="6" x2="18" y2="18"></line>
-        </svg>
-      `;
-
-      delBtn.addEventListener('click', () => {
-        const next = channels.filter((_, itemIndex) => itemIndex !== index);
-        chrome.storage.sync.set({ allowedChannels: next }, () => renderAllowedChannels(next));
-      });
-
-      item.append(label, delBtn);
-      allowedChannelList.appendChild(item);
-    });
-  }
-
-  function addChannel() {
-    const val = newChannelInput.value.trim();
-    if (!val) return;
-
-    chrome.storage.sync.get('blockedChannels', (data) => {
-      const list = data.blockedChannels || [];
-      if (!list.includes(val)) {
-        list.push(val);
-        chrome.storage.sync.set({ blockedChannels: list }, () => {
-          renderChannels(list);
-          newChannelInput.value = '';
-        });
+  function channelEditor(key, listId, inputId, buttonId) {
+    const listEl = document.getElementById(listId);
+    const input = document.getElementById(inputId);
+    const allowed = key === 'allowedChannels';
+    function render(channels) {
+      listEl.replaceChildren();
+      if (!Array.isArray(channels) || !channels.length) {
+        const empty = document.createElement('span');
+        empty.className = 'empty-state';
+        empty.textContent = allowed ? 'No allowlisted channels.' : 'No custom blocked channels. Curated list is active.';
+        listEl.append(empty);
+        return;
       }
-    });
-  }
-
-  function addAllowedChannel() {
-    const val = newAllowedChannelInput.value.trim();
-    if (!val) return;
-
-    chrome.storage.sync.get('allowedChannels', (data) => {
-      const list = Array.isArray(data.allowedChannels) ? data.allowedChannels : [];
-      if (!list.some(item => item.toLowerCase() === val.toLowerCase())) {
-        list.push(val);
-        chrome.storage.sync.set({ allowedChannels: list }, () => {
-          renderAllowedChannels(list);
-          newAllowedChannelInput.value = '';
+      channels.forEach((channel, index) => {
+        const item = document.createElement('div');
+        item.className = 'channel-item';
+        const label = document.createElement('span');
+        label.textContent = channel;
+        const remove = document.createElement('button');
+        remove.className = 'channel-delete-btn';
+        remove.type = 'button';
+        remove.title = allowed ? `Remove allowlist entry "${channel}"` : `Unblock "${channel}"`;
+        remove.setAttribute('aria-label', remove.title);
+        remove.innerHTML = `<svg viewBox="0 0 24 24">${allowed
+          ? '<line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line>'
+          : '<polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>'}</svg>`;
+        remove.addEventListener('click', () => {
+          const next = channels.filter((_, itemIndex) => itemIndex !== index);
+          chrome.storage.sync.set({ [key]: next }, () => render(next));
         });
-      }
-    });
+        item.append(label, remove);
+        listEl.append(item);
+      });
+    }
+    function add() {
+      const value = input.value.trim();
+      if (!value) return;
+      chrome.storage.sync.get(key, data => {
+        const channels = Array.isArray(data[key]) ? data[key] : [];
+        const duplicate = allowed ? channels.some(item => item.toLowerCase() === value.toLowerCase()) : channels.includes(value);
+        if (duplicate) return;
+        channels.push(value);
+        chrome.storage.sync.set({ [key]: channels }, () => { render(channels); input.value = ''; });
+      });
+    }
+    document.getElementById(buttonId).addEventListener('click', add);
+    input.addEventListener('keydown', event => { if (event.key === 'Enter') add(); });
+    return render;
   }
-
-  addChannelBtn.addEventListener('click', addChannel);
-  newChannelInput.addEventListener('keydown', (e) => {
-    if (e.key === 'Enter') addChannel();
-  });
-  addAllowedChannelBtn.addEventListener('click', addAllowedChannel);
-  newAllowedChannelInput.addEventListener('keydown', (e) => {
-    if (e.key === 'Enter') addAllowedChannel();
-  });
 
   resetDefaultsBtn.addEventListener('click', () => {
     if (confirm('Reset all detection engines and rules to defaults?')) {
@@ -298,7 +186,6 @@ document.addEventListener('DOMContentLoaded', () => {
         enabled: true,
         engineScoring: true,
         sensitivity: 'balanced',
-        engineThumbnails: false,
         engineCommunity: true,
         engineAudioScript: true,
         blockShorts: false,

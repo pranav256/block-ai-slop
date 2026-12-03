@@ -16,12 +16,12 @@
           <line x1="4.93" y1="4.93" x2="19.07" y2="19.07"></line>
         </svg>
         <div class="brand-text">
-          <span class="brand-name">NoSlop 5.1</span>
+          <span class="brand-name">NoSlop 5.2</span>
           <span class="status-indicator" id="statusBadge">Active</span>
         </div>
       </div>
       <label class="switch" title="Toggle NoSlop on/off">
-        <input type="checkbox" id="masterToggle" checked>
+        <input type="checkbox" id="masterToggle" aria-label="Enable NoSlop" checked>
         <span class="slider"></span>
       </label>
     </header>
@@ -84,14 +84,6 @@
           <input type="checkbox" id="toggleEngineAudioScript" class="sub-toggle" checked>
         </label>
 
-        <!-- Engine 2: Thumbnail Vision (Optional) -->
-        <label class="rule-item">
-          <div class="rule-text">
-            <span class="rule-label">4. Thumbnail vision scan <span class="tag-optional">Optional</span></span>
-            <span class="rule-desc">Canvas pixel analysis for plastic skin (off by default to protect human creators)</span>
-          </div>
-          <input type="checkbox" id="toggleEngineThumbnails" class="sub-toggle">
-        </label>
       </div>
     </section>
 
@@ -140,7 +132,7 @@
       <h2 class="section-title">User overrides</h2>
       <div class="rule-list">
         <div class="input-row">
-          <input type="text" id="newChannelInput" placeholder="Add channel name or @handle..." maxlength="60">
+          <input type="text" id="newChannelInput" aria-label="Channel to block" placeholder="Add channel name or @handle..." maxlength="60">
           <button type="button" id="addChannelBtn" class="btn btn-secondary">Add</button>
         </div>
         <div class="channel-list" id="channelList"></div>
@@ -150,7 +142,7 @@
             <span class="rule-desc">Overrides the statistical decision for this channel</span>
           </div>
           <div class="input-row">
-            <input type="text" id="newAllowedChannelInput" placeholder="Allow channel or @handle..." maxlength="60">
+            <input type="text" id="newAllowedChannelInput" aria-label="Channel to always allow" placeholder="Allow channel or @handle..." maxlength="60">
             <button type="button" id="addAllowedChannelBtn" class="btn btn-secondary">Add</button>
           </div>
           <div class="channel-list" id="allowedChannelList"></div>
