@@ -1,13 +1,4 @@
-const fs = require('fs');
-const vm = require('vm');
-
-const scoringCode = fs.readFileSync('content/engines/scoringEngine.js', 'utf8');
-const communityCode = fs.readFileSync('content/engines/communityEngine.js', 'utf8');
-
-const sandbox = { window: {}, console };
-vm.createContext(sandbox);
-vm.runInContext(communityCode, sandbox);
-vm.runInContext(scoringCode, sandbox);
+const sandbox = require('./engine-test-context')(['communityEngine', 'scoringEngine']);
 
 const calculateScore = sandbox.window.NoSlopScoring.calculateScore;
 

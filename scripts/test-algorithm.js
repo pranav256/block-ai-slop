@@ -2,16 +2,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const vm = require('node:vm');
 
-function loadEngines() {
-  const sandbox = { window: {}, console };
-  vm.createContext(sandbox);
-  for (const name of ['textNormalization', 'semanticEngine', 'communityEngine', 'scoringEngine']) {
-    vm.runInContext(fs.readFileSync(`content/engines/${name}.js`, 'utf8'), sandbox);
-  }
-  return sandbox;
-}
-
-const sandbox = loadEngines();
+const sandbox = require('./engine-test-context')();
 const model = sandbox.window.NoSlopSemantic;
 const examples = ['orbital satellite mechanics', 'handmade ceramic pottery', 'forest wildlife photography'];
 const probe = { title: examples[0], channelName: 'Science Classroom' };

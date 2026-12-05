@@ -1,14 +1,4 @@
-const fs = require('fs');
-const vm = require('vm');
-
-function loadEngine(fileName) {
-  const sandbox = { window: {}, console };
-  vm.createContext(sandbox);
-  vm.runInContext(fs.readFileSync(fileName, 'utf8'), sandbox);
-  return sandbox.window;
-}
-
-const community = loadEngine('content/engines/communityEngine.js').NoSlopCommunity;
+const community = require('./engine-test-context')(['communityEngine']).window.NoSlopCommunity;
 community.init(['@MyChannel'], [], ['@HumanChannel']);
 
 if (!community.isChannelBlocked('MyChannel').blocked) {

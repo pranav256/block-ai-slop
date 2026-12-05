@@ -5,7 +5,7 @@ const vm = require('node:vm');
 const sandbox = { window: {}, console };
 vm.createContext(sandbox);
 for (const file of JSON.parse(fs.readFileSync('manifest.json', 'utf8')).content_scripts[0].js) {
-  if (file.endsWith('/content.js') || file.endsWith('/thumbnailEngine.js')) continue;
+  if (file.endsWith('/content.js')) continue;
   vm.runInContext(fs.readFileSync(file, 'utf8'), sandbox);
 }
 sandbox.window.NoSlopCommunity.init([], JSON.parse(fs.readFileSync('community-blocklist.json', 'utf8')).channels);
@@ -49,7 +49,10 @@ const slop = [
   ['An AІ generated fantasy adventure'],
   ['A cinematic future city #ＡＩｖｉｄｅｏ'],
   ['The orange kitten becomes a firefighter', '#catstory #aianimation'],
-  ['A story', 'Visuals generated with Stable Diffusion, voice generated with ElevenLabs.']
+  ['A story', 'Visuals generated with Stable Diffusion, voice generated with ElevenLabs.'],
+  ['TAKE MY PLACE | An AI Short Film'],
+  ['Fake Boyfriend at the Christmas Market | Christmas Rom-Com AI Short Film (Part 3)'],
+  ['Across the Hall | AI Romance Short Film']
 ];
 const human = [
   ['James Webb measures the atmosphere of a distant planet', 'An astronomy lecturer reviews the published data.'],
@@ -93,7 +96,10 @@ const human = [
   ['Not AI-generated. Filmed on a phone in my garden.'],
   ['A short film', 'We do not use AI-generated images or synthetic voices.'],
   ['How to spot a fake movie trailer', 'An investigation of AI concept trailers.'],
-  ['A flower opening in my garden', 'A timelapse I captured with a camera.']
+  ['A flower opening in my garden', 'A timelapse I captured with a camera.'],
+  ['Reviewing an AI short film: what its creators got wrong'],
+  ['How to make an AI romance short film', 'A screen-recorded tutorial.'],
+  ['This is not an AI short film', 'Filmed with actors in our local theatre.']
 ];
 
 let missed = 0, falsePositives = 0;

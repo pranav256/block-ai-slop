@@ -1,16 +1,4 @@
-const fs = require('fs');
-const vm = require('vm');
-
-const sandbox = { window: {}, console };
-vm.createContext(sandbox);
-for (const file of [
-  'content/engines/textNormalization.js',
-  'content/engines/semanticEngine.js',
-  'content/engines/communityEngine.js',
-  'content/engines/scoringEngine.js'
-]) {
-  vm.runInContext(fs.readFileSync(file, 'utf8'), sandbox);
-}
+const sandbox = require('./engine-test-context')();
 
 const scoring = sandbox.window.NoSlopScoring;
 const community = sandbox.window.NoSlopCommunity;

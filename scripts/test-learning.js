@@ -1,11 +1,5 @@
 const assert = require('node:assert/strict');
-const fs = require('node:fs');
-const vm = require('node:vm');
-const sandbox = { window: {}, console };
-vm.createContext(sandbox);
-for (const name of ['textNormalization', 'trainingData', 'semanticEngine', 'communityEngine', 'audioScriptEngine']) {
-  vm.runInContext(fs.readFileSync(`content/engines/${name}.js`, 'utf8'), sandbox);
-}
+const sandbox = require('./engine-test-context')(['textNormalization', 'trainingData', 'semanticEngine', 'communityEngine', 'audioScriptEngine']);
 const model = sandbox.window.NoSlopSemantic;
 const community = sandbox.window.NoSlopCommunity;
 community.init();
@@ -44,6 +38,15 @@ community.init([id, '@caf%C3%A9'], [], [], ['https://www.youtube.com/@Trusted'])
 assert.ok(community.isUserChannelBlocked('', '/@café'));
 assert.ok(community.isChannelAllowed('', '/@trusted'));
 assert.equal(community.isUserChannelBlocked('', `/channel/${id.toUpperCase()}`), false);
+community.init([], ['@日本語', '@emoji-🎥', 'ऐतिहासिक शोध', '@caf%C3%A9']);
+for (const [name, href] of [['','/@日本語'],['','/@emoji-🎥'],['ऐतिहासिक शोध',''],['','/@café']]) {
+  assert.ok(community.isChannelBlocked(name,href).blocked,'Compact storage must retain Unicode identities');
+}
+community.init(['@blocked'], null, [], ['@trusted']);
+assert.ok(community.isChannelBlocked('','/@日本語').blocked,'Personal rule changes retain remote indexes');
+assert.ok(community.isUserChannelBlocked('','/@blocked'));
+community.init([], [], [], []);
+assert.equal(community.isChannelBlocked('','/@日本語').blocked,false,'An explicitly empty remote list clears indexes');
 
 const audio = sandbox.window.NoSlopAudioScript;
 const rhythm = audio.analyzeScript('First sentence has several ordinary words. This is a much longer sentence with several extra words for a different rhythm! A short final sentence follows?');

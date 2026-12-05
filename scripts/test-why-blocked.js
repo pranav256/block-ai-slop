@@ -12,15 +12,7 @@ console.log('\n2. Training corpus channel ID sample:');
 const idMatches = blocklist.channels.filter(c => c.includes(channelId));
 console.log('   Channel ID in blocklist:', idMatches);
 
-// Now test scoringEngine
-const vm = require('vm');
-const scoringCode = fs.readFileSync('content/engines/scoringEngine.js', 'utf8');
-const communityCode = fs.readFileSync('content/engines/communityEngine.js', 'utf8');
-
-const sandbox = { window: {}, console };
-vm.createContext(sandbox);
-vm.runInContext(communityCode, sandbox);
-vm.runInContext(scoringCode, sandbox);
+const sandbox = require('./engine-test-context')(['communityEngine', 'scoringEngine']);
 
 sandbox.window.NoSlopCommunity.init([], blocklist.channels, []);
 

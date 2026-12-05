@@ -1,9 +1,5 @@
 const fs = require('fs');
-global.window = {};
-require('../content/engines/textNormalization.js');
-require('../content/engines/semanticEngine.js');
-require('../content/engines/communityEngine.js');
-require('../content/engines/scoringEngine.js');
+const { window } = require('./engine-test-context')();
 
 const bl = JSON.parse(fs.readFileSync('community-blocklist.json', 'utf8'));
 window.NoSlopCommunity.init([], bl.channels, [], []);
