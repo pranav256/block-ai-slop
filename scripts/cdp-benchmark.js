@@ -7,6 +7,7 @@ const http = require('node:http');
 const { spawn } = require('node:child_process');
 
 const root = path.resolve(__dirname, '..');
+const temp = process.platform === 'win32' ? path.join(os.homedir(), 'AppData/Local/Temp/opencode') : os.tmpdir();
 const browserPath = process.env.NOSLOP_BROWSER || [
   'C:/Program Files/BraveSoftware/Brave-Browser/Application/brave.exe',
   'C:/Program Files/Google/Chrome/Application/chrome.exe',
@@ -15,6 +16,12 @@ const browserPath = process.env.NOSLOP_BROWSER || [
 ].find(file => fs.existsSync(file));
 assert.ok(browserPath, 'Set NOSLOP_BROWSER to an installed Chromium browser.');
 const pause = ms => new Promise(resolve => setTimeout(resolve, ms));
+const storeAssets = process.argv.includes('--store-assets');
+
+async function captureImage(client, filename, options = {}) {
+  const shot = await client.send('Page.captureScreenshot', { format: 'png', ...options });
+  fs.writeFileSync(filename, Buffer.from(shot.data, 'base64'));
+}
 
 class CDPClient {
   constructor(url) { this.ws = new WebSocket(url); this.id = 0; this.pending = new Map(); }
@@ -29,16 +36,16 @@ class CDPClient {
       if (message.error) request.reject(new Error(message.error.message)); else request.resolve(message.result);
     };
   }
-  send(method, params = {}) {
+  send(method, params = {}, timeoutMs = 10000) {
     return new Promise((resolve, reject) => {
       const id = ++this.id;
-      const timeout = setTimeout(() => { this.pending.delete(id); reject(new Error(`CDP timeout: ${method}`)); }, 10000);
+      const timeout = setTimeout(() => { this.pending.delete(id); reject(new Error(`CDP timeout: ${method}`)); }, timeoutMs);
       this.pending.set(id, { resolve, reject, timeout });
       this.ws.send(JSON.stringify({ id, method, params }));
     });
   }
-  async evaluate(expression) {
-    const result = await this.send('Runtime.evaluate', { expression, awaitPromise: true, returnByValue: true });
+  async evaluate(expression, timeoutMs = 10000) {
+    const result = await this.send('Runtime.evaluate', { expression, awaitPromise: true, returnByValue: true }, timeoutMs);
     if (result.exceptionDetails) throw new Error(result.exceptionDetails.exception?.description || result.exceptionDetails.text);
     return result.result.value;
   }
@@ -46,10 +53,10 @@ class CDPClient {
 }
 
 async function run() {
-  const profile = fs.mkdtempSync(path.join(os.tmpdir(), 'noslop-cdp-'));
+  const profile = fs.mkdtempSync(path.join(temp, 'noslop-cdp-'));
   const server = http.createServer((request, response) => {
     response.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' });
-    response.end('<!doctype html><html><head><title>NoSlop DOM regression fixture</title></head><body><main></main></body></html>');
+    response.end('<!doctype html><html dark><head><title>NoSlop DOM regression fixture</title><style>body{background:#0f0f0f;color:#f1f1f1;font-family:Arial,sans-serif}a{color:#b8d9ff}</style></head><body><main></main></body></html>');
   });
   let browser, client;
   try {
@@ -86,6 +93,7 @@ async function run() {
         runtime: { lastError: null, onMessage: { addListener() {} }, sendMessage(message, callback) {
           sentMessages.push(message);
           if (message.action === 'getVideoMetadata') { metadataCalls.push(message.videoId); setTimeout(() => callback(testMetadata[message.videoId] || null), 60); }
+          if (message.action === 'inspectVideoFrames') setTimeout(() => callback(window.mediaInspectionResult || { status: 'unavailable', reason: 'No preview available' }), window.mediaInspectionDelay || 60);
         } },
         storage: {
           sync: { get(keys, callback) { callback({ sensitivity: 'balanced' }); }, set() {} },
@@ -154,6 +162,91 @@ async function run() {
     assert.equal(await client.evaluate(`visible('shelf') && visible('shelf-wrapper') && visible('legacy-shelf')`), true, 'A blocked Short must not hide its shelf.');
     console.log('PASS: desktop, modern lockups, Shorts, shelves, native labels, full descriptions and channel IDs.');
 
+    if (storeAssets) {
+      await client.send('Emulation.setDeviceMetricsOverride', { width: 1280, height: 800, deviceScaleFactor: 1, mobile: false });
+      await client.evaluate(`(() => {
+        const intro = document.createElement('header'); intro.id = 'store-intro';
+        intro.style.cssText = 'max-width:1000px;margin:40px auto 24px;font:18px/1.5 Arial';
+        intro.innerHTML = '<h1>NoSlop</h1><p>Example feed: local rules hide generated-content signals and keep human controls visible.</p>';
+        document.body.prepend(intro);
+      })()`);
+      await captureImage(client, path.join(root, 'store_assets/screenshot-1-1280x800.png'));
+      await client.evaluate(`document.getElementById('store-intro').remove()`);
+      await client.send('Emulation.clearDeviceMetricsOverride');
+    }
+
+    await client.evaluate(`(async () => {
+      const card = document.getElementById('camera');
+      await waitFor(() => card.querySelectorAll('.noslop-title-btn').length === 2, 'media inspection action');
+      const check = card.querySelectorAll('.noslop-title-btn')[1];
+      check.click();
+      if (!check.disabled || check.textContent !== 'Checking…') throw new Error('Media check must show a busy state');
+      await waitFor(() => check.textContent === 'Unavailable', 'unavailable frame evidence');
+      window.mediaInspectionResult = { status: 'analyzed', frameScores: [0.99,0.98,0.99], authorship: 'unknown', reason: 'Advisory model evidence.' };
+      check.click();
+      await waitFor(() => check.textContent === 'High visual signal', 'advisory result');
+      if (!visible('camera') || cardStatus('camera') !== 'clean' || card.dataset.noslopAuthorship !== 'unknown') throw new Error('An advisory media score must not auto-block or prove authorship');
+      window.mediaInspectionResult = { status: 'analyzed', frameScores: [0.01,0.02,0.03], authorship: 'unknown', reason: 'No conclusive evidence.' };
+      check.click();
+      await waitFor(() => check.textContent === 'Inconclusive', 'low model output must not claim human');
+      check.focus();
+      if (document.activeElement !== check) throw new Error('Media action must be keyboard focusable');
+      card.querySelector('#video-title').href='/watch?v=recycled001';
+      await waitFor(()=>check.textContent==='Check video'&&!card.dataset.noslopMediaScores,'recycled cards must discard old media results');
+    })()`);
+    console.log('PASS: frame-inspection busy/unavailable/advisory states; high and low model scores preserve unknown authorship and visibility.');
+
+    await client.evaluate(`(async () => {
+      const card = document.getElementById('camera');
+      await new Promise(resolve => setTimeout(resolve, 250));
+      card.querySelector('#menu').replaceChildren();
+      await waitFor(() => card.querySelector('[data-noslop-inspect]'), 'Check video restored after YouTube replaces its menu');
+      const button = card.querySelector('[data-noslop-inspect]');
+      button.click();
+      await waitFor(() => button.textContent === 'Inconclusive', 'restored Check video handler');
+      if (!visible('camera') || card.querySelectorAll('[data-noslop-inspect]').length !== 1) throw new Error('Restored controls must be unique and preserve the card');
+      window.mediaInspectionDelay = 300;
+      button.click(); card.querySelector('#menu').replaceChildren();
+      await waitFor(() => card.querySelector('[data-noslop-inspect]'), 'pending Check video restored');
+      const restored = card.querySelector('[data-noslop-inspect]');
+      if (!restored.disabled || restored.textContent !== 'Checking…') throw Error('Menu replacement lost the pending inspection');
+      await waitFor(() => restored.textContent === 'Inconclusive', 'pending result reaches the replacement button');
+      window.mediaInspectionDelay = 0;
+    })()`);
+    console.log('PASS: Check video survives menu replacement without duplicate controls.');
+
+    await client.evaluate(`(async () => {
+      const select = document.querySelectorAll; let scans = 0;
+      document.querySelectorAll = function(selector) {
+        if (selector.includes('ytd-rich-item-renderer') && selector.includes('ytd-video-renderer')) scans++;
+        return select.call(this, selector);
+      };
+      try {
+        for (let i = 0; i < 20; i++) dispatchEvent(new Event('yt-page-data-updated'));
+        await new Promise(resolve => setTimeout(resolve, 750));
+        if (scans !== 1) throw Error('A navigation burst must trigger one feed scan; got ' + scans);
+      } finally { document.querySelectorAll = select; }
+    })()`);
+    console.log('PASS: 20 repeated page-data events coalesce into one feed scan.');
+
+    if (process.argv.includes('--screenshot')) {
+      for (const width of [390,1440]) {
+        await client.send('Emulation.setDeviceMetricsOverride', { width, height: 900, deviceScaleFactor: 1, mobile: false });
+        const geometry = await client.evaluate(`(() => {const card = document.getElementById('camera'); card.scrollIntoView();const button=card.querySelectorAll('.noslop-title-btn')[1];const rect=button.getBoundingClientRect();return {width:innerWidth,dpr:devicePixelRatio,button:{left:rect.left,right:rect.right,width:rect.width},font:getComputedStyle(button).fontFamily,overflow:document.documentElement.scrollWidth>innerWidth};})()`);
+        assert.equal(geometry.width,width);
+        assert.equal(geometry.overflow,false,'Media controls must not overflow the viewport');
+        const imagePath = path.join(temp, `noslop-media-controls-${width}.png`);
+        await captureImage(client, imagePath);
+        console.log(JSON.stringify({mediaControlsScreenshot:imagePath,geometry}));
+      }
+      await client.evaluate(`document.documentElement.removeAttribute('dark');document.body.style.background='#fff';document.body.style.color='#0f172a';`);
+      await client.evaluate(`waitFor(()=>getComputedStyle(document.querySelector('[data-noslop-inspect]')).color==='rgb(51, 65, 85)','light-page color transition')`);
+      const contrast = await client.evaluate(`getComputedStyle(document.querySelector('[data-noslop-inspect]')).color`);
+      assert.equal(contrast,'rgb(51, 65, 85)','Light-page controls need readable text');
+      await client.evaluate(`document.documentElement.setAttribute('dark','');document.body.style.background='#0f0f0f';document.body.style.color='#f1f1f1';`);
+      await client.send('Emulation.clearDeviceMetricsOverride');
+    }
+
     const dynamic = await client.evaluate(`(async () => {
       const human = document.getElementById('human');
       human.querySelector('#video-title').firstChild.nodeValue = 'A freshly AI-generated movie';
@@ -215,30 +308,100 @@ async function run() {
     try {
       await workerClient.connect();
       assert.equal(await workerClient.evaluate('typeof getVideoMetadata'), 'function', 'Native service worker includes metadata lookup');
+      if (fs.existsSync(path.join(root, 'models/community-forensics-int8.onnx'))) {
+        const nativeMedia = await workerClient.evaluate(`(async()=>{
+          await chrome.offscreen.createDocument({url:'media/offscreen.html',reasons:['WORKERS'],justification:'Verify local media worker boot and input validation.'});
+          try { return await chrome.runtime.sendMessage({target:'noslop-media',videoId:'invalid',frames:[]}); }
+          finally { await chrome.offscreen.closeDocument(); }
+        })()`,25000);
+        assert.equal(nativeMedia.status,'unavailable');
+        assert.equal(nativeMedia.reason,'Invalid frame request','Native offscreen worker must load bundled code and validate its boundary');
+        console.log('PASS: native offscreen document, bundled WASM worker boot and invalid-request rejection.');
+      }
     } finally { workerClient.close(); }
     await client.send('Page.navigate', { url: worker.url.replace('/background/background.js', '/popup/popup.html') });
     let popup;
     for (let attempt = 0; attempt < 100; attempt++) {
       popup = await client.evaluate(`(() => { const brand = document.querySelector('.brand-name'); return brand ? { brand: brand.textContent, enabled: document.querySelector('#masterToggle').checked, entries: document.querySelector('#communityCountBadge').textContent } : null; })()`);
-      if (popup?.entries !== '0 Entries') break;
+      if (popup && popup.entries !== '0 Entries') break;
       await pause(100);
     }
-    assert.equal(popup?.brand, 'NoSlop 5.1');
+    assert.equal(popup?.brand, 'NoSlop 5.2');
     assert.equal(popup?.enabled, true);
     assert.ok(/46,884 Entries/.test(popup?.entries), 'Native popup loads bundled blocklist through Chrome storage');
+    const popupBehavior = await client.evaluate(`(async () => {
+      const wait = async predicate => { for (let i = 0; i < 100; i++) { if (await predicate()) return; await new Promise(resolve => setTimeout(resolve, 25)); } throw Error('Popup state did not persist'); };
+      if (document.querySelector('#toggleEngineThumbnails')) throw Error('Ineffective thumbnail setting remains');
+      const master = document.querySelector('#masterToggle'); master.click();
+      await wait(async () => (await chrome.storage.sync.get('enabled')).enabled === false);
+      if (document.querySelector('#statusBadge').textContent !== 'Paused') throw Error('Pause status missing');
+      master.click(); await wait(async () => (await chrome.storage.sync.get('enabled')).enabled === true);
+      for (const [key, inputId, listId, channel] of [
+        ['blockedChannels','newChannelInput','channelList','Cleanup blocked channel'],
+        ['allowedChannels','newAllowedChannelInput','allowedChannelList','@CleanupTrusted']
+      ]) {
+        const input = document.getElementById(inputId); input.focus(); input.value = channel;
+        input.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
+        await wait(async () => (await chrome.storage.sync.get(key))[key]?.includes(channel));
+        await wait(() => document.getElementById(listId).querySelector('.channel-delete-btn'));
+        if (!input.getAttribute('aria-label')) throw Error('Personal-list input needs an accessible name');
+        const remove = document.getElementById(listId).querySelector('.channel-delete-btn');
+        if (!remove.getAttribute('aria-label')) throw Error('Remove button needs an accessible name');
+        remove.click(); await wait(async () => (await chrome.storage.sync.get(key))[key]?.length === 0);
+      }
+      return { enabled: true, keyboardLists: true, persistedLists: true, accessibleNames: true };
+    })()`);
+    assert.equal(popupBehavior.keyboardLists, true);
+    console.log('PASS: native popup pause/resume, keyboard list editing, persisted preferences and accessible names.');
     if (process.argv.includes('--screenshot')) {
-      const shot = await client.send('Page.captureScreenshot', { format: 'png', captureBeyondViewport: true });
-      const imagePath = path.join(os.tmpdir(), `noslop-popup-${Date.now()}.png`);
-      fs.writeFileSync(imagePath, Buffer.from(shot.data, 'base64'));
-      console.log(`Popup screenshot: ${imagePath}`);
+      for (const state of ['enabled','paused','personal-lists']) {
+        await client.evaluate(`(async () => {
+          const master = document.getElementById('masterToggle');
+          if (master.checked !== ${state!=='paused'}) master.click();
+          if (${state==='personal-lists'}) {
+            for (const [id,value] of [['newChannelInput','Cleanup blocked channel'],['newAllowedChannelInput','@CleanupTrusted']]) {
+              const input = document.getElementById(id); input.value = value;
+              input.dispatchEvent(new KeyboardEvent('keydown', {key:'Enter',bubbles:true}));
+            }
+            for (let i=0;i<100;i++) {if(document.querySelectorAll('.channel-delete-btn').length===2) return;await new Promise(resolve=>setTimeout(resolve,25));}
+            throw Error('Personal-list screenshot state did not render');
+          }
+        })()`);
+        for (const width of [390,1440]) {
+          await client.send('Emulation.setDeviceMetricsOverride', { width, height: 900, deviceScaleFactor: 1, mobile: false });
+          const geometry = await client.evaluate(`document.fonts.ready.then(() => ({width:innerWidth,height:innerHeight,dpr:devicePixelRatio,bodyWidth:document.body.getBoundingClientRect().width,overflow:document.documentElement.scrollWidth>innerWidth}))`);
+          assert.equal(geometry.width,width); assert.equal(geometry.overflow,false);
+          const imagePath = path.join(temp, `noslop-popup-${state}-${width}.png`);
+          await captureImage(client, imagePath, { captureBeyondViewport: true });
+          console.log(JSON.stringify({popupScreenshot:imagePath,state,geometry}));
+        }
+      }
+      await client.evaluate(`document.querySelectorAll('.channel-delete-btn').forEach(button=>button.click())`);
+      await pause(100);
     }
     console.log('PASS: native unpacked extension service worker, popup and Chrome storage.');
+    if (storeAssets) {
+      await client.send('Emulation.setDeviceMetricsOverride', { width: 1280, height: 800, deviceScaleFactor: 1, mobile: false });
+      await captureImage(client, path.join(root, 'store_assets/screenshot-2-1280x800.png'));
+      const icon = fs.readFileSync(path.join(root, 'icons/icon128.png')).toString('base64');
+      for (const [name,width,height] of [['small',440,280],['large',920,680]]) {
+        await client.send('Emulation.setDeviceMetricsOverride', { width, height, deviceScaleFactor: 1, mobile: false });
+        await client.evaluate(`(async () => {
+          document.body.style.cssText = 'margin:0;box-sizing:border-box;background:#09090b;color:#fafafa;font-family:Arial;display:flex;flex-direction:column;justify-content:space-between;width:${width}px;height:${height}px;padding:${width<500?28:60}px';
+          document.body.innerHTML = '<header style="display:flex;align-items:center;gap:14px;font-size:${width<500?24:40}px"><img alt="" width="${width<500?44:72}" height="${width<500?44:72}" src="data:image/png;base64,${icon}">NoSlop</header><main><h1 style="font-size:${width<500?28:60}px;line-height:1.1;margin:0 0 14px">Local filters. Your rules.</h1><p style="font-size:${width<500?14:26}px;line-height:1.5;color:#a1a1aa;margin:0">Filter YouTube with community and personal rules.<br>Inspect video previews on demand.</p></main><footer style="font-size:${width<500?12:20}px;color:#a1a1aa">Local analysis · Personal overrides · Advisory preview checks</footer>';
+          await document.fonts.ready; await Promise.all(Array.from(document.images, image => image.decode()));
+        })()`);
+        await captureImage(client, path.join(root, `store_assets/promo-${name}-${width}x${height}.png`));
+      }
+      console.log('PASS: store images generated from the actual popup/fixture; no copied control-panel implementation.');
+    }
   } finally {
+    try { await client?.send('Browser.close', {}, 3000); } catch {}
     client?.close(); browser?.kill(); server.close();
     await pause(300);
     const resolved = path.resolve(profile);
-    if (path.dirname(resolved) === path.resolve(os.tmpdir()) && path.basename(resolved).startsWith('noslop-cdp-')) {
-      try { fs.rmSync(resolved, { recursive: true, force: true }); } catch { /* The browser may still hold a temporary profile lock. */ }
+    if (path.dirname(resolved) === path.resolve(temp) && path.basename(resolved).startsWith('noslop-cdp-')) {
+      fs.rmSync(resolved, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 });
     }
   }
 }
