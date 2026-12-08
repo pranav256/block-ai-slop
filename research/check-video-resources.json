@@ -1,0 +1,1619 @@
+{
+  "schemaVersion": 1,
+  "savedAt": "2026-12-12T14:07:21+05:30",
+  "status": {
+    "nativeInspector": "pass",
+    "liveButtonUi": "failed-before-inference"
+  },
+  "request": "Retest shipped NoSlop Check video RAM, CPU, latency, cache, and cleanup; heavier detector work paused.",
+  "sampling": {
+    "requestedIntervalMs": 200,
+    "actualMedianIntervalMs": 213.34423828125,
+    "maximumIntervalMs": 457.05126953125,
+    "sampleCount": 444,
+    "durationSeconds": 95.90825024414063,
+    "cpuDefinition": "Sum of process user+system CPU seconds retained by PID and process creation time. Phase CPU window starts at the sample immediately preceding the phase and ends at its last sample; boundaries are approximate. Final CPU between last observation and process exit can be missed. Machine utilization divides by 8 logical CPUs.",
+    "memoryDefinition": "Whole task-browser tree. RSS sums can double-count shared pages; private bytes are Windows process commit, not private physical residency. Extra peak compares phase maximum against the median of the preceding phase last two seconds. Cooldown memory is the median of its last two seconds.",
+    "rawSamplesFile": "check-video-resources.samples.jsonl",
+    "rawSamplesSha256": "d1da37379c7ce9a0fc82fbdef85b9eaef64ce983aa1be099edba71893356e3cc"
+  },
+  "scanSummary": [
+    {
+      "index": 1,
+      "wallMs": 8681,
+      "inferenceMs": 4830.0999999940395,
+      "cachedRequestMs": 2,
+      "previewPayloadBytesRead": 88204,
+      "precedingRssBytes": 1066551296.0,
+      "precedingPrivateBytes": 713564160.0,
+      "extraPeakRssBytes": 254072832.0,
+      "extraPeakPrivateBytes": 270147584.0,
+      "cooledRssBytes": 994451456.0,
+      "cooledPrivateBytes": 611606528.0,
+      "sampledBrowserCpuSeconds": 9.21875,
+      "sampledMeanMachineCpuPercent": 13.262993385110148
+    },
+    {
+      "index": 2,
+      "wallMs": 5186,
+      "inferenceMs": 4631.89999999851,
+      "cachedRequestMs": 2,
+      "previewPayloadBytesRead": 88204,
+      "precedingRssBytes": 994451456.0,
+      "precedingPrivateBytes": 611606528.0,
+      "extraPeakRssBytes": 155185152.0,
+      "extraPeakPrivateBytes": 176336896.0,
+      "cooledRssBytes": 968892416.0,
+      "cooledPrivateBytes": 582455296.0,
+      "sampledBrowserCpuSeconds": 5.828125,
+      "sampledMeanMachineCpuPercent": 14.23588799619333
+    },
+    {
+      "index": 3,
+      "wallMs": 4274,
+      "inferenceMs": 3776.700000010431,
+      "cachedRequestMs": 3,
+      "previewPayloadBytesRead": 88204,
+      "precedingRssBytes": 968892416.0,
+      "precedingPrivateBytes": 582455296.0,
+      "extraPeakRssBytes": 143929344.0,
+      "extraPeakPrivateBytes": 158711808.0,
+      "cooledRssBytes": 975720448.0,
+      "cooledPrivateBytes": 583335936.0,
+      "sampledBrowserCpuSeconds": 4.59375,
+      "sampledMeanMachineCpuPercent": 13.366590683963672
+    }
+  ],
+  "phaseSummary": {
+    "startup": {
+      "samples": 3,
+      "sampleWindowSeconds": 0.445931396484375,
+      "cpuSeconds": 1.578125,
+      "meanOneCoreCpuPercent": 353.8941219303216,
+      "meanMachineCpuPercent": 44.2367652412902,
+      "rssMedianBytes": 200093696,
+      "rssPeakBytes": 351694848,
+      "privateMedianBytes": 85413888,
+      "privatePeakBytes": 170041344,
+      "hostCpuMedianPercent": 100.0,
+      "hostAvailableMemoryMinBytes": 4605366272
+    },
+    "page-load": {
+      "samples": 68,
+      "sampleWindowSeconds": 15.015819091796875,
+      "cpuSeconds": 22.046875,
+      "meanOneCoreCpuPercent": 146.82432483516124,
+      "meanMachineCpuPercent": 18.353040604395154,
+      "rssMedianBytes": 1024722944.0,
+      "rssPeakBytes": 1164894208,
+      "privateMedianBytes": 696248320.0,
+      "privatePeakBytes": 802877440,
+      "hostCpuMedianPercent": 75.1,
+      "hostAvailableMemoryMinBytes": 3578732544
+    },
+    "baseline": {
+      "samples": 18,
+      "sampleWindowSeconds": 3.948320556640625,
+      "cpuSeconds": 0.421875,
+      "meanOneCoreCpuPercent": 10.684922714556556,
+      "meanMachineCpuPercent": 1.3356153393195696,
+      "rssMedianBytes": 1090150400.0,
+      "rssPeakBytes": 1090301952,
+      "privateMedianBytes": 737296384.0,
+      "privatePeakBytes": 737357824,
+      "hostCpuMedianPercent": 60.0,
+      "hostAvailableMemoryMinBytes": 3528941568
+    },
+    "scan-1": {
+      "samples": 40,
+      "sampleWindowSeconds": 8.688413818359376,
+      "cpuSeconds": 9.21875,
+      "meanOneCoreCpuPercent": 106.10394708088118,
+      "meanMachineCpuPercent": 13.262993385110148,
+      "rssMedianBytes": 1222557696.0,
+      "rssPeakBytes": 1320624128,
+      "privateMedianBytes": 863268864.0,
+      "privatePeakBytes": 983711744,
+      "hostCpuMedianPercent": 52.85,
+      "hostAvailableMemoryMinBytes": 4222889984
+    },
+    "cooldown-1": {
+      "samples": 85,
+      "sampleWindowSeconds": 18.060846435546875,
+      "cpuSeconds": 2.5625,
+      "meanOneCoreCpuPercent": 14.188150091108442,
+      "meanMachineCpuPercent": 1.7735187613885552,
+      "rssMedianBytes": 996220928,
+      "rssPeakBytes": 1103675392,
+      "privateMedianBytes": 614649856,
+      "privatePeakBytes": 728039424,
+      "hostCpuMedianPercent": 28.6,
+      "hostAvailableMemoryMinBytes": 4409909248
+    },
+    "scan-2": {
+      "samples": 24,
+      "sampleWindowSeconds": 5.117458251953125,
+      "cpuSeconds": 5.828125,
+      "meanOneCoreCpuPercent": 113.88710396954664,
+      "meanMachineCpuPercent": 14.23588799619333,
+      "rssMedianBytes": 1134487552.0,
+      "rssPeakBytes": 1149636608,
+      "privateMedianBytes": 766887936.0,
+      "privatePeakBytes": 787943424,
+      "hostCpuMedianPercent": 41.8,
+      "hostAvailableMemoryMinBytes": 4468703232
+    },
+    "cooldown-2": {
+      "samples": 85,
+      "sampleWindowSeconds": 18.152875,
+      "cpuSeconds": 1.109375,
+      "meanOneCoreCpuPercent": 6.111290911219296,
+      "meanMachineCpuPercent": 0.763911363902412,
+      "rssMedianBytes": 997974016,
+      "rssPeakBytes": 1011101696,
+      "privateMedianBytes": 613629952,
+      "privatePeakBytes": 628875264,
+      "hostCpuMedianPercent": 30.4,
+      "hostAvailableMemoryMinBytes": 4551258112
+    },
+    "scan-3": {
+      "samples": 20,
+      "sampleWindowSeconds": 4.29592529296875,
+      "cpuSeconds": 4.59375,
+      "meanOneCoreCpuPercent": 106.93272547170938,
+      "meanMachineCpuPercent": 13.366590683963672,
+      "rssMedianBytes": 1105893376.0,
+      "rssPeakBytes": 1112821760,
+      "privateMedianBytes": 734363648.0,
+      "privatePeakBytes": 741167104,
+      "hostCpuMedianPercent": 64.2,
+      "hostAvailableMemoryMinBytes": 4420022272
+    },
+    "cooldown-3": {
+      "samples": 81,
+      "sampleWindowSeconds": 17.90061669921875,
+      "cpuSeconds": 2.515625,
+      "meanOneCoreCpuPercent": 14.05328677927499,
+      "meanMachineCpuPercent": 1.7566608474093737,
+      "rssMedianBytes": 971849728,
+      "rssPeakBytes": 985280512,
+      "privateMedianBytes": 582299648,
+      "privatePeakBytes": 592740352,
+      "hostCpuMedianPercent": 74.6,
+      "hostAvailableMemoryMinBytes": 3908595712
+    },
+    "final-idle": {
+      "samples": 19,
+      "sampleWindowSeconds": 4.003564208984375,
+      "cpuSeconds": 1.28125,
+      "meanOneCoreCpuPercent": 32.00273389208432,
+      "meanMachineCpuPercent": 4.00034173651054,
+      "rssMedianBytes": 973160448,
+      "rssPeakBytes": 990429184,
+      "privateMedianBytes": 583106560,
+      "privatePeakBytes": 600227840,
+      "hostCpuMedianPercent": 43.8,
+      "hostAvailableMemoryMinBytes": 3876618240
+    },
+    "shutdown": {
+      "samples": 1,
+      "sampleWindowSeconds": 0.2784794921875,
+      "cpuSeconds": 0.09375,
+      "meanOneCoreCpuPercent": 33.66495653363164,
+      "meanMachineCpuPercent": 4.208119566703955,
+      "rssMedianBytes": 475955200,
+      "rssPeakBytes": 475955200,
+      "privateMedianBytes": 275775488,
+      "privatePeakBytes": 275775488,
+      "hostCpuMedianPercent": 49.7,
+      "hostAvailableMemoryMinBytes": 4211367936
+    }
+  },
+  "rawReport": {
+    "recordedAt": "2026-12-12T08:30:30.648Z",
+    "status": "pass",
+    "runs": [
+      {
+        "index": 1,
+        "started": 1797064250606,
+        "finished": 1797064259287,
+        "wallMs": 8681,
+        "after": {
+          "title": "NASA James Webb explained - YouTube",
+          "visible": false,
+          "authorship": "unknown"
+        },
+        "result": {
+          "videoId": "6VqG3Jazrfs",
+          "status": "analyzed",
+          "authorship": "unknown",
+          "model": "Community Forensics INT8",
+          "modelRevision": "ac6ee457bea904a373065754107451793b56db00",
+          "frameScores": [
+            0.03337366144925124,
+            0.0007129370468567774,
+            6.359455903284141e-05
+          ],
+          "medianScore": 0.0007129370468567774,
+          "sampledTimes": [
+            32,
+            112,
+            192
+          ],
+          "inferenceMs": 4830.0999999940395,
+          "downloadBytes": 88204,
+          "reason": "Image-model evidence from three preview frames; video authorship and audio remain unverified."
+        },
+        "cached": {
+          "started": 1797064259300,
+          "finished": 1797064259302,
+          "wallMs": 2,
+          "after": {
+            "title": "NASA James Webb explained - YouTube",
+            "visible": false,
+            "authorship": "unknown"
+          },
+          "result": {
+            "videoId": "6VqG3Jazrfs",
+            "status": "analyzed",
+            "authorship": "unknown",
+            "model": "Community Forensics INT8",
+            "modelRevision": "ac6ee457bea904a373065754107451793b56db00",
+            "frameScores": [
+              0.03337366144925124,
+              0.0007129370468567774,
+              6.359455903284141e-05
+            ],
+            "medianScore": 0.0007129370468567774,
+            "sampledTimes": [
+              32,
+              112,
+              192
+            ],
+            "inferenceMs": 4830.0999999940395,
+            "downloadBytes": 88204,
+            "reason": "Image-model evidence from three preview frames; video authorship and audio remain unverified."
+          }
+        }
+      },
+      {
+        "index": 2,
+        "started": 1797064277328,
+        "finished": 1797064282514,
+        "wallMs": 5186,
+        "after": {
+          "title": "NASA James Webb explained - YouTube",
+          "visible": false,
+          "authorship": "unknown"
+        },
+        "result": {
+          "videoId": "6VqG3Jazrfs",
+          "status": "analyzed",
+          "authorship": "unknown",
+          "model": "Community Forensics INT8",
+          "modelRevision": "ac6ee457bea904a373065754107451793b56db00",
+          "frameScores": [
+            0.03337366144925124,
+            0.0007129370468567774,
+            6.359455903284141e-05
+          ],
+          "medianScore": 0.0007129370468567774,
+          "sampledTimes": [
+            32,
+            112,
+            192
+          ],
+          "inferenceMs": 4631.89999999851,
+          "downloadBytes": 88204,
+          "reason": "Image-model evidence from three preview frames; video authorship and audio remain unverified."
+        },
+        "cached": {
+          "started": 1797064282530,
+          "finished": 1797064282532,
+          "wallMs": 2,
+          "after": {
+            "title": "NASA James Webb explained - YouTube",
+            "visible": false,
+            "authorship": "unknown"
+          },
+          "result": {
+            "videoId": "6VqG3Jazrfs",
+            "status": "analyzed",
+            "authorship": "unknown",
+            "model": "Community Forensics INT8",
+            "modelRevision": "ac6ee457bea904a373065754107451793b56db00",
+            "frameScores": [
+              0.03337366144925124,
+              0.0007129370468567774,
+              6.359455903284141e-05
+            ],
+            "medianScore": 0.0007129370468567774,
+            "sampledTimes": [
+              32,
+              112,
+              192
+            ],
+            "inferenceMs": 4631.89999999851,
+            "downloadBytes": 88204,
+            "reason": "Image-model evidence from three preview frames; video authorship and audio remain unverified."
+          }
+        }
+      },
+      {
+        "index": 3,
+        "started": 1797064300553,
+        "finished": 1797064304827,
+        "wallMs": 4274,
+        "after": {
+          "title": "NASA James Webb explained - YouTube",
+          "visible": false,
+          "authorship": "unknown"
+        },
+        "result": {
+          "videoId": "6VqG3Jazrfs",
+          "status": "analyzed",
+          "authorship": "unknown",
+          "model": "Community Forensics INT8",
+          "modelRevision": "ac6ee457bea904a373065754107451793b56db00",
+          "frameScores": [
+            0.03337366144925124,
+            0.0007129370468567774,
+            6.359455903284141e-05
+          ],
+          "medianScore": 0.0007129370468567774,
+          "sampledTimes": [
+            32,
+            112,
+            192
+          ],
+          "inferenceMs": 3776.700000010431,
+          "downloadBytes": 88204,
+          "reason": "Image-model evidence from three preview frames; video authorship and audio remain unverified."
+        },
+        "cached": {
+          "started": 1797064304841,
+          "finished": 1797064304844,
+          "wallMs": 3,
+          "after": {
+            "title": "NASA James Webb explained - YouTube",
+            "visible": false,
+            "authorship": "unknown"
+          },
+          "result": {
+            "videoId": "6VqG3Jazrfs",
+            "status": "analyzed",
+            "authorship": "unknown",
+            "model": "Community Forensics INT8",
+            "modelRevision": "ac6ee457bea904a373065754107451793b56db00",
+            "frameScores": [
+              0.03337366144925124,
+              0.0007129370468567774,
+              6.359455903284141e-05
+            ],
+            "medianScore": 0.0007129370468567774,
+            "sampledTimes": [
+              32,
+              112,
+              192
+            ],
+            "inferenceMs": 3776.700000010431,
+            "downloadBytes": 88204,
+            "reason": "Image-model evidence from three preview frames; video authorship and audio remain unverified."
+          }
+        }
+      }
+    ],
+    "checkpoints": [
+      {
+        "name": "before-checks",
+        "timeMs": 1797064250599,
+        "offscreenCount": 0,
+        "mediaWorkers": 0,
+        "nativeProcesses": [
+          {
+            "type": "browser",
+            "id": 17180,
+            "cpuTime": 5.369324
+          },
+          {
+            "type": "renderer",
+            "id": 25512,
+            "cpuTime": 0.080054
+          },
+          {
+            "type": "renderer",
+            "id": 20460,
+            "cpuTime": 0.105353
+          },
+          {
+            "type": "renderer",
+            "id": 18660,
+            "cpuTime": 0.420138
+          },
+          {
+            "type": "renderer",
+            "id": 21032,
+            "cpuTime": 9.739123
+          },
+          {
+            "type": "GPU",
+            "id": 21092,
+            "cpuTime": 5.012896
+          },
+          {
+            "type": "network.mojom.NetworkService",
+            "id": 2472,
+            "cpuTime": 2.828957
+          },
+          {
+            "type": "storage.mojom.StorageService",
+            "id": 988,
+            "cpuTime": 0.062322
+          },
+          {
+            "type": "audio.mojom.AudioService",
+            "id": 25012,
+            "cpuTime": 0.144109
+          }
+        ],
+        "pageMetrics": {
+          "Timestamp": 58920.880669,
+          "AudioHandlers": 0,
+          "AudioWorkletProcessors": 0,
+          "Documents": 6,
+          "Frames": 4,
+          "JSEventListeners": 5895,
+          "LayoutObjects": 3435,
+          "MediaKeySessions": 0,
+          "MediaKeys": 0,
+          "Nodes": 27628,
+          "Resources": 192,
+          "ContextLifecycleStateObservers": 119,
+          "V8PerContextDatas": 5,
+          "WorkerGlobalScopes": 1,
+          "UACSSResources": 0,
+          "RTCPeerConnections": 0,
+          "ResourceFetchers": 8,
+          "AdSubframes": 0,
+          "DetachedScriptStates": 2,
+          "ArrayBufferContents": 78,
+          "LayoutCount": 80,
+          "RecalcStyleCount": 132,
+          "LayoutDuration": 0.447313,
+          "RecalcStyleDuration": 0.224921,
+          "DevToolsCommandDuration": 0.008484,
+          "ScriptDuration": 4.736262,
+          "V8CompileDuration": 0.044823,
+          "TaskDuration": 7.197858,
+          "TaskOtherDuration": 1.736055,
+          "ThreadTime": 6.822825,
+          "ProcessTime": 9.739322,
+          "JSHeapUsedSize": 81056112,
+          "JSHeapTotalSize": 133156864,
+          "FirstMeaningfulPaint": 58906.156921,
+          "DomContentLoaded": 58906.101004,
+          "NavigationStart": 58901.87645
+        },
+        "background": {
+          "busy": false,
+          "results": 0,
+          "documentPending": false
+        },
+        "ui": {
+          "title": "NASA James Webb explained - YouTube",
+          "visible": false,
+          "authorship": "unknown"
+        }
+      },
+      {
+        "name": "after-scan-1",
+        "timeMs": 1797064259296,
+        "offscreenCount": 1,
+        "mediaWorkers": 0,
+        "nativeProcesses": [
+          {
+            "type": "browser",
+            "id": 17180,
+            "cpuTime": 5.923448
+          },
+          {
+            "type": "renderer",
+            "id": 15680,
+            "cpuTime": 0.069901
+          },
+          {
+            "type": "renderer",
+            "id": 20460,
+            "cpuTime": 0.105373
+          },
+          {
+            "type": "renderer",
+            "id": 18660,
+            "cpuTime": 8.433663
+          },
+          {
+            "type": "renderer",
+            "id": 21032,
+            "cpuTime": 9.855391
+          },
+          {
+            "type": "GPU",
+            "id": 21092,
+            "cpuTime": 5.018221
+          },
+          {
+            "type": "network.mojom.NetworkService",
+            "id": 2472,
+            "cpuTime": 3.350854
+          },
+          {
+            "type": "storage.mojom.StorageService",
+            "id": 988,
+            "cpuTime": 0.062414
+          },
+          {
+            "type": "audio.mojom.AudioService",
+            "id": 25012,
+            "cpuTime": 0.145835
+          }
+        ],
+        "pageMetrics": {
+          "Timestamp": 58929.577917,
+          "AudioHandlers": 0,
+          "AudioWorkletProcessors": 0,
+          "Documents": 6,
+          "Frames": 4,
+          "JSEventListeners": 5895,
+          "LayoutObjects": 3435,
+          "MediaKeySessions": 0,
+          "MediaKeys": 0,
+          "Nodes": 27628,
+          "Resources": 192,
+          "ContextLifecycleStateObservers": 119,
+          "V8PerContextDatas": 5,
+          "WorkerGlobalScopes": 1,
+          "UACSSResources": 0,
+          "RTCPeerConnections": 0,
+          "ResourceFetchers": 8,
+          "AdSubframes": 0,
+          "DetachedScriptStates": 2,
+          "ArrayBufferContents": 78,
+          "LayoutCount": 80,
+          "RecalcStyleCount": 132,
+          "LayoutDuration": 0.447313,
+          "RecalcStyleDuration": 0.224921,
+          "DevToolsCommandDuration": 0.010126,
+          "ScriptDuration": 4.746636,
+          "V8CompileDuration": 0.044823,
+          "TaskDuration": 7.278883,
+          "TaskOtherDuration": 1.805064,
+          "ThreadTime": 6.931637,
+          "ProcessTime": 9.855539,
+          "JSHeapUsedSize": 94095608,
+          "JSHeapTotalSize": 134221824,
+          "FirstMeaningfulPaint": 58906.156921,
+          "DomContentLoaded": 58906.101004,
+          "NavigationStart": 58901.87645
+        },
+        "background": {
+          "busy": false,
+          "results": 1,
+          "documentPending": true
+        },
+        "ui": {
+          "title": "NASA James Webb explained - YouTube",
+          "visible": false,
+          "authorship": "unknown"
+        }
+      },
+      {
+        "name": "cooled-1",
+        "timeMs": 1797064277322,
+        "offscreenCount": 0,
+        "mediaWorkers": 0,
+        "nativeProcesses": [
+          {
+            "type": "browser",
+            "id": 17180,
+            "cpuTime": 7.317403
+          },
+          {
+            "type": "renderer",
+            "id": 15680,
+            "cpuTime": 0.070501
+          },
+          {
+            "type": "renderer",
+            "id": 20460,
+            "cpuTime": 0.105419
+          },
+          {
+            "type": "renderer",
+            "id": 18660,
+            "cpuTime": 8.470294
+          },
+          {
+            "type": "renderer",
+            "id": 21032,
+            "cpuTime": 10.430792
+          },
+          {
+            "type": "GPU",
+            "id": 21092,
+            "cpuTime": 5.024136
+          },
+          {
+            "type": "network.mojom.NetworkService",
+            "id": 2472,
+            "cpuTime": 3.836776
+          },
+          {
+            "type": "storage.mojom.StorageService",
+            "id": 988,
+            "cpuTime": 0.062565
+          },
+          {
+            "type": "audio.mojom.AudioService",
+            "id": 25012,
+            "cpuTime": 0.145943
+          }
+        ],
+        "pageMetrics": {
+          "Timestamp": 58947.604145,
+          "AudioHandlers": 0,
+          "AudioWorkletProcessors": 0,
+          "Documents": 6,
+          "Frames": 4,
+          "JSEventListeners": 5554,
+          "LayoutObjects": 3348,
+          "MediaKeySessions": 0,
+          "MediaKeys": 0,
+          "Nodes": 26169,
+          "Resources": 91,
+          "ContextLifecycleStateObservers": 111,
+          "V8PerContextDatas": 5,
+          "WorkerGlobalScopes": 0,
+          "UACSSResources": 0,
+          "RTCPeerConnections": 0,
+          "ResourceFetchers": 6,
+          "AdSubframes": 0,
+          "DetachedScriptStates": 2,
+          "ArrayBufferContents": 65,
+          "LayoutCount": 80,
+          "RecalcStyleCount": 132,
+          "LayoutDuration": 0.447313,
+          "RecalcStyleDuration": 0.224921,
+          "DevToolsCommandDuration": 0.011343,
+          "ScriptDuration": 4.767174,
+          "V8CompileDuration": 0.044823,
+          "TaskDuration": 7.517894,
+          "TaskOtherDuration": 2.02232,
+          "ThreadTime": 7.219228,
+          "ProcessTime": 10.431046,
+          "JSHeapUsedSize": 73082896,
+          "JSHeapTotalSize": 82665472,
+          "FirstMeaningfulPaint": 58906.156921,
+          "DomContentLoaded": 58906.101004,
+          "NavigationStart": 58901.87645
+        },
+        "background": {
+          "busy": false,
+          "results": 1,
+          "documentPending": false
+        },
+        "ui": {
+          "title": "NASA James Webb explained - YouTube",
+          "visible": false,
+          "authorship": "unknown"
+        }
+      },
+      {
+        "name": "after-scan-2",
+        "timeMs": 1797064282525,
+        "offscreenCount": 1,
+        "mediaWorkers": 0,
+        "nativeProcesses": [
+          {
+            "type": "browser",
+            "id": 17180,
+            "cpuTime": 7.476823
+          },
+          {
+            "type": "renderer",
+            "id": 20460,
+            "cpuTime": 0.10544
+          },
+          {
+            "type": "renderer",
+            "id": 22020,
+            "cpuTime": 0.05376
+          },
+          {
+            "type": "renderer",
+            "id": 18660,
+            "cpuTime": 14.111238
+          },
+          {
+            "type": "renderer",
+            "id": 21032,
+            "cpuTime": 10.495041
+          },
+          {
+            "type": "GPU",
+            "id": 21092,
+            "cpuTime": 5.02826
+          },
+          {
+            "type": "network.mojom.NetworkService",
+            "id": 2472,
+            "cpuTime": 3.842548
+          },
+          {
+            "type": "storage.mojom.StorageService",
+            "id": 988,
+            "cpuTime": 0.062704
+          },
+          {
+            "type": "audio.mojom.AudioService",
+            "id": 25012,
+            "cpuTime": 0.145969
+          }
+        ],
+        "pageMetrics": {
+          "Timestamp": 58952.80604,
+          "AudioHandlers": 0,
+          "AudioWorkletProcessors": 0,
+          "Documents": 6,
+          "Frames": 4,
+          "JSEventListeners": 5554,
+          "LayoutObjects": 3348,
+          "MediaKeySessions": 0,
+          "MediaKeys": 0,
+          "Nodes": 26169,
+          "Resources": 91,
+          "ContextLifecycleStateObservers": 111,
+          "V8PerContextDatas": 5,
+          "WorkerGlobalScopes": 0,
+          "UACSSResources": 0,
+          "RTCPeerConnections": 0,
+          "ResourceFetchers": 6,
+          "AdSubframes": 0,
+          "DetachedScriptStates": 2,
+          "ArrayBufferContents": 65,
+          "LayoutCount": 80,
+          "RecalcStyleCount": 132,
+          "LayoutDuration": 0.447313,
+          "RecalcStyleDuration": 0.224921,
+          "DevToolsCommandDuration": 0.01268,
+          "ScriptDuration": 4.772582,
+          "V8CompileDuration": 0.044823,
+          "TaskDuration": 7.561772,
+          "TaskOtherDuration": 2.059453,
+          "ThreadTime": 7.279219,
+          "ProcessTime": 10.495256,
+          "JSHeapUsedSize": 72894208,
+          "JSHeapTotalSize": 78213120,
+          "FirstMeaningfulPaint": 58906.156921,
+          "DomContentLoaded": 58906.101004,
+          "NavigationStart": 58901.87645
+        },
+        "background": {
+          "busy": false,
+          "results": 1,
+          "documentPending": true
+        },
+        "ui": {
+          "title": "NASA James Webb explained - YouTube",
+          "visible": false,
+          "authorship": "unknown"
+        }
+      },
+      {
+        "name": "cooled-2",
+        "timeMs": 1797064300549,
+        "offscreenCount": 0,
+        "mediaWorkers": 0,
+        "nativeProcesses": [
+          {
+            "type": "browser",
+            "id": 17180,
+            "cpuTime": 7.612008
+          },
+          {
+            "type": "renderer",
+            "id": 20460,
+            "cpuTime": 0.106007
+          },
+          {
+            "type": "renderer",
+            "id": 22020,
+            "cpuTime": 0.054529
+          },
+          {
+            "type": "renderer",
+            "id": 18660,
+            "cpuTime": 14.196381
+          },
+          {
+            "type": "renderer",
+            "id": 21032,
+            "cpuTime": 10.999519
+          },
+          {
+            "type": "GPU",
+            "id": 21092,
+            "cpuTime": 5.039215
+          },
+          {
+            "type": "network.mojom.NetworkService",
+            "id": 2472,
+            "cpuTime": 3.916562
+          },
+          {
+            "type": "storage.mojom.StorageService",
+            "id": 988,
+            "cpuTime": 0.06456
+          },
+          {
+            "type": "audio.mojom.AudioService",
+            "id": 25012,
+            "cpuTime": 0.146672
+          }
+        ],
+        "pageMetrics": {
+          "Timestamp": 58970.829645,
+          "AudioHandlers": 0,
+          "AudioWorkletProcessors": 0,
+          "Documents": 6,
+          "Frames": 4,
+          "JSEventListeners": 5554,
+          "LayoutObjects": 3348,
+          "MediaKeySessions": 0,
+          "MediaKeys": 0,
+          "Nodes": 26169,
+          "Resources": 91,
+          "ContextLifecycleStateObservers": 111,
+          "V8PerContextDatas": 5,
+          "WorkerGlobalScopes": 0,
+          "UACSSResources": 0,
+          "RTCPeerConnections": 0,
+          "ResourceFetchers": 6,
+          "AdSubframes": 0,
+          "DetachedScriptStates": 2,
+          "ArrayBufferContents": 51,
+          "LayoutCount": 80,
+          "RecalcStyleCount": 132,
+          "LayoutDuration": 0.447313,
+          "RecalcStyleDuration": 0.224921,
+          "DevToolsCommandDuration": 0.014396,
+          "ScriptDuration": 4.79196,
+          "V8CompileDuration": 0.044823,
+          "TaskDuration": 7.768647,
+          "TaskOtherDuration": 2.245234,
+          "ThreadTime": 7.556432,
+          "ProcessTime": 11.000217,
+          "JSHeapUsedSize": 72563324,
+          "JSHeapTotalSize": 82665472,
+          "FirstMeaningfulPaint": 58906.156921,
+          "DomContentLoaded": 58906.101004,
+          "NavigationStart": 58901.87645
+        },
+        "background": {
+          "busy": false,
+          "results": 1,
+          "documentPending": false
+        },
+        "ui": {
+          "title": "NASA James Webb explained - YouTube",
+          "visible": false,
+          "authorship": "unknown"
+        }
+      },
+      {
+        "name": "after-scan-3",
+        "timeMs": 1797064304835,
+        "offscreenCount": 1,
+        "mediaWorkers": 0,
+        "nativeProcesses": [
+          {
+            "type": "browser",
+            "id": 17180,
+            "cpuTime": 7.926452
+          },
+          {
+            "type": "renderer",
+            "id": 24984,
+            "cpuTime": 0.067294
+          },
+          {
+            "type": "renderer",
+            "id": 20460,
+            "cpuTime": 0.106125
+          },
+          {
+            "type": "renderer",
+            "id": 18660,
+            "cpuTime": 18.426141
+          },
+          {
+            "type": "renderer",
+            "id": 21032,
+            "cpuTime": 11.104981
+          },
+          {
+            "type": "GPU",
+            "id": 21092,
+            "cpuTime": 5.05141
+          },
+          {
+            "type": "network.mojom.NetworkService",
+            "id": 2472,
+            "cpuTime": 4.017255
+          },
+          {
+            "type": "storage.mojom.StorageService",
+            "id": 988,
+            "cpuTime": 0.064807
+          },
+          {
+            "type": "audio.mojom.AudioService",
+            "id": 25012,
+            "cpuTime": 0.146857
+          }
+        ],
+        "pageMetrics": {
+          "Timestamp": 58975.116068,
+          "AudioHandlers": 0,
+          "AudioWorkletProcessors": 0,
+          "Documents": 6,
+          "Frames": 4,
+          "JSEventListeners": 5585,
+          "LayoutObjects": 3348,
+          "MediaKeySessions": 0,
+          "MediaKeys": 0,
+          "Nodes": 26170,
+          "Resources": 93,
+          "ContextLifecycleStateObservers": 111,
+          "V8PerContextDatas": 5,
+          "WorkerGlobalScopes": 0,
+          "UACSSResources": 0,
+          "RTCPeerConnections": 0,
+          "ResourceFetchers": 6,
+          "AdSubframes": 0,
+          "DetachedScriptStates": 2,
+          "ArrayBufferContents": 54,
+          "LayoutCount": 80,
+          "RecalcStyleCount": 132,
+          "LayoutDuration": 0.447313,
+          "RecalcStyleDuration": 0.224921,
+          "DevToolsCommandDuration": 0.01604,
+          "ScriptDuration": 4.802042,
+          "V8CompileDuration": 0.044823,
+          "TaskDuration": 7.829702,
+          "TaskOtherDuration": 2.294563,
+          "ThreadTime": 7.64781,
+          "ProcessTime": 11.105171,
+          "JSHeapUsedSize": 71649420,
+          "JSHeapTotalSize": 78209024,
+          "FirstMeaningfulPaint": 58906.156921,
+          "DomContentLoaded": 58906.101004,
+          "NavigationStart": 58901.87645
+        },
+        "background": {
+          "busy": false,
+          "results": 1,
+          "documentPending": true
+        },
+        "ui": {
+          "title": "NASA James Webb explained - YouTube",
+          "visible": false,
+          "authorship": "unknown"
+        }
+      },
+      {
+        "name": "cooled-3",
+        "timeMs": 1797064322855,
+        "offscreenCount": 0,
+        "mediaWorkers": 0,
+        "nativeProcesses": [
+          {
+            "type": "browser",
+            "id": 17180,
+            "cpuTime": 8.690863
+          },
+          {
+            "type": "renderer",
+            "id": 24984,
+            "cpuTime": 0.068106
+          },
+          {
+            "type": "renderer",
+            "id": 20460,
+            "cpuTime": 0.115366
+          },
+          {
+            "type": "renderer",
+            "id": 18660,
+            "cpuTime": 18.4576
+          },
+          {
+            "type": "renderer",
+            "id": 21032,
+            "cpuTime": 11.39955
+          },
+          {
+            "type": "GPU",
+            "id": 21092,
+            "cpuTime": 5.066362
+          },
+          {
+            "type": "network.mojom.NetworkService",
+            "id": 2472,
+            "cpuTime": 5.002771
+          },
+          {
+            "type": "storage.mojom.StorageService",
+            "id": 988,
+            "cpuTime": 0.065221
+          },
+          {
+            "type": "audio.mojom.AudioService",
+            "id": 25012,
+            "cpuTime": 0.147209
+          }
+        ],
+        "pageMetrics": {
+          "Timestamp": 58993.135706,
+          "AudioHandlers": 0,
+          "AudioWorkletProcessors": 0,
+          "Documents": 6,
+          "Frames": 4,
+          "JSEventListeners": 5622,
+          "LayoutObjects": 3348,
+          "MediaKeySessions": 0,
+          "MediaKeys": 0,
+          "Nodes": 26171,
+          "Resources": 95,
+          "ContextLifecycleStateObservers": 111,
+          "V8PerContextDatas": 5,
+          "WorkerGlobalScopes": 0,
+          "UACSSResources": 0,
+          "RTCPeerConnections": 0,
+          "ResourceFetchers": 6,
+          "AdSubframes": 0,
+          "DetachedScriptStates": 2,
+          "ArrayBufferContents": 57,
+          "LayoutCount": 80,
+          "RecalcStyleCount": 132,
+          "LayoutDuration": 0.447313,
+          "RecalcStyleDuration": 0.224921,
+          "DevToolsCommandDuration": 0.018372,
+          "ScriptDuration": 4.823858,
+          "V8CompileDuration": 0.044823,
+          "TaskDuration": 8.005053,
+          "TaskOtherDuration": 2.445766,
+          "ThreadTime": 7.923093,
+          "ProcessTime": 11.399655,
+          "JSHeapUsedSize": 72206388,
+          "JSHeapTotalSize": 82153472,
+          "FirstMeaningfulPaint": 58906.156921,
+          "DomContentLoaded": 58906.101004,
+          "NavigationStart": 58901.87645
+        },
+        "background": {
+          "busy": false,
+          "results": 1,
+          "documentPending": false
+        },
+        "ui": {
+          "title": "NASA James Webb explained - YouTube",
+          "visible": false,
+          "authorship": "unknown"
+        }
+      },
+      {
+        "name": "final-idle",
+        "timeMs": 1797064326871,
+        "offscreenCount": 0,
+        "mediaWorkers": 0,
+        "nativeProcesses": [
+          {
+            "type": "browser",
+            "id": 17180,
+            "cpuTime": 9.831002
+          },
+          {
+            "type": "renderer",
+            "id": 24984,
+            "cpuTime": 0.068106
+          },
+          {
+            "type": "renderer",
+            "id": 20460,
+            "cpuTime": 0.115366
+          },
+          {
+            "type": "renderer",
+            "id": 18660,
+            "cpuTime": 18.458385
+          },
+          {
+            "type": "renderer",
+            "id": 21032,
+            "cpuTime": 11.462711
+          },
+          {
+            "type": "GPU",
+            "id": 21092,
+            "cpuTime": 5.068535
+          },
+          {
+            "type": "network.mojom.NetworkService",
+            "id": 2472,
+            "cpuTime": 5.036813
+          },
+          {
+            "type": "storage.mojom.StorageService",
+            "id": 988,
+            "cpuTime": 0.065302
+          },
+          {
+            "type": "audio.mojom.AudioService",
+            "id": 25012,
+            "cpuTime": 0.147313
+          }
+        ],
+        "pageMetrics": {
+          "Timestamp": 58997.151473,
+          "AudioHandlers": 0,
+          "AudioWorkletProcessors": 0,
+          "Documents": 6,
+          "Frames": 4,
+          "JSEventListeners": 5622,
+          "LayoutObjects": 3348,
+          "MediaKeySessions": 0,
+          "MediaKeys": 0,
+          "Nodes": 26171,
+          "Resources": 95,
+          "ContextLifecycleStateObservers": 111,
+          "V8PerContextDatas": 5,
+          "WorkerGlobalScopes": 0,
+          "UACSSResources": 0,
+          "RTCPeerConnections": 0,
+          "ResourceFetchers": 6,
+          "AdSubframes": 0,
+          "DetachedScriptStates": 2,
+          "ArrayBufferContents": 57,
+          "LayoutCount": 80,
+          "RecalcStyleCount": 132,
+          "LayoutDuration": 0.447313,
+          "RecalcStyleDuration": 0.224921,
+          "DevToolsCommandDuration": 0.019023,
+          "ScriptDuration": 4.828216,
+          "V8CompileDuration": 0.044823,
+          "TaskDuration": 8.042923,
+          "TaskOtherDuration": 2.478627,
+          "ThreadTime": 7.983128,
+          "ProcessTime": 11.462933,
+          "JSHeapUsedSize": 72795960,
+          "JSHeapTotalSize": 84774912,
+          "FirstMeaningfulPaint": 58906.156921,
+          "DomContentLoaded": 58906.101004,
+          "NavigationStart": 58901.87645
+        },
+        "background": {
+          "busy": false,
+          "results": 1,
+          "documentPending": false
+        },
+        "ui": {
+          "title": "NASA James Webb explained - YouTube",
+          "visible": false,
+          "authorship": "unknown"
+        }
+      }
+    ],
+    "browserPath": "C:/Program Files/BraveSoftware/Brave-Browser/Application/brave.exe",
+    "node": "v24.20.0",
+    "cpu": "Intel(R) Core(TM) 3 100U",
+    "logicalCores": 8,
+    "samplesFile": "C:\\Users\\Pranav\\AppData\\Local\\Temp\\opencode\\noslop-check-video-resources-20261212-native.samples.jsonl",
+    "scope": "Native extension in a fresh Chromium profile on real YouTube; no request interception. Invocation is recorded separately. Whole task-browser tree sampled every 200 ms; RSS sums may double-count shared pages, private bytes are Windows process commit. CPU includes page/browser/renderers/GPU-process work and excludes test runner/sampler. Not isolated model CPU or accuracy qualification. GPU VRAM and power/temperature not measured.",
+    "invocation": "Native inspector function used by the extension message handler; button UI bypassed and unqualified.",
+    "testControls": "One live NASA search; existing metadata is cached before measurement. Delete only the selected in-memory media result between three noncached scans, retaining HTTP/model caches and offscreen reuse. Repeat clicks do not delete cached results. No playback/seek/autoplay overrides.",
+    "browser": {
+      "protocolVersion": "1.3",
+      "product": "Chrome/159.0.8154.59",
+      "revision": "@c144fb58e523f3bc40fc4c79ab9b306fc041606",
+      "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36",
+      "jsVersion": "15.9.128.52"
+    },
+    "feed": {
+      "title": "NASA James Webb explained - YouTube",
+      "cards": 2,
+      "challenge": false
+    },
+    "candidateMetadata": [
+      {
+        "videoId": "6VqG3Jazrfs",
+        "title": "An Introduction to the James Webb Space Telescope Mission",
+        "storyboard": {
+          "width": 160,
+          "height": 90,
+          "count": 113
+        }
+      }
+    ],
+    "videoId": "6VqG3Jazrfs",
+    "videoTitle": "An Introduction to the James Webb Space Telescope Mission",
+    "samplerExit": {
+      "code": 0,
+      "signal": null,
+      "stderr": ""
+    }
+  },
+  "sourceArtifacts": {
+    "report": "C:\\Users\\Pranav\\AppData\\Local\\Temp\\opencode\\noslop-check-video-resources-20261212-native.json",
+    "reportSha256": "75d1c232ec7deae3f27e5a086f265a04bc3e7ada2537a9ec5e78da26ceb291b0",
+    "samples": "C:\\Users\\Pranav\\AppData\\Local\\Temp\\opencode\\noslop-check-video-resources-20261212-native.samples.jsonl"
+  },
+  "failedButtonAttempts": [
+    {
+      "reportFile": "C:\\Users\\Pranav\\AppData\\Local\\Temp\\opencode\\noslop-check-video-resources-20261212.json",
+      "reportSha256": "1d788c7438650f2816f4e0eb9bd223a60aaccfd71365473aca04967bc5933a17",
+      "samplesSha256": "9806b2416d0225a6c4047aef1bb307ae431feb76bc19cf01f65d4b7044d57114",
+      "rawReport": {
+        "recordedAt": "2026-12-12T08:24:49.619Z",
+        "status": "failed",
+        "runs": [],
+        "checkpoints": [
+          {
+            "name": "before-checks",
+            "timeMs": 1797063905483,
+            "offscreenCount": 0,
+            "mediaWorkers": 0,
+            "nativeProcesses": [
+              {
+                "type": "browser",
+                "id": 14984,
+                "cpuTime": 5.327046
+              },
+              {
+                "type": "renderer",
+                "id": 22956,
+                "cpuTime": 0.082269
+              },
+              {
+                "type": "renderer",
+                "id": 22348,
+                "cpuTime": 0.114148
+              },
+              {
+                "type": "renderer",
+                "id": 4392,
+                "cpuTime": 0.538858
+              },
+              {
+                "type": "renderer",
+                "id": 3852,
+                "cpuTime": 10.118524
+              },
+              {
+                "type": "GPU",
+                "id": 20048,
+                "cpuTime": 4.848168
+              },
+              {
+                "type": "network.mojom.NetworkService",
+                "id": 22860,
+                "cpuTime": 2.578686
+              },
+              {
+                "type": "storage.mojom.StorageService",
+                "id": 6804,
+                "cpuTime": 0.068537
+              }
+            ],
+            "pageMetrics": {
+              "Timestamp": 58575.765168,
+              "AudioHandlers": 0,
+              "AudioWorkletProcessors": 0,
+              "Documents": 6,
+              "Frames": 4,
+              "JSEventListeners": 6022,
+              "LayoutObjects": 3520,
+              "MediaKeySessions": 0,
+              "MediaKeys": 0,
+              "Nodes": 28316,
+              "Resources": 193,
+              "ContextLifecycleStateObservers": 114,
+              "V8PerContextDatas": 5,
+              "WorkerGlobalScopes": 1,
+              "UACSSResources": 0,
+              "RTCPeerConnections": 0,
+              "ResourceFetchers": 8,
+              "AdSubframes": 0,
+              "DetachedScriptStates": 2,
+              "ArrayBufferContents": 111,
+              "LayoutCount": 83,
+              "RecalcStyleCount": 143,
+              "LayoutDuration": 0.480263,
+              "RecalcStyleDuration": 0.244409,
+              "DevToolsCommandDuration": 0.012377,
+              "ScriptDuration": 4.969301,
+              "V8CompileDuration": 0.041853,
+              "TaskDuration": 7.568868,
+              "TaskOtherDuration": 1.820665,
+              "ThreadTime": 7.003852,
+              "ProcessTime": 10.120123,
+              "JSHeapUsedSize": 84151064,
+              "JSHeapTotalSize": 132206592,
+              "FirstMeaningfulPaint": 58564.488088,
+              "DomContentLoaded": 58564.531487,
+              "NavigationStart": 58562.02216
+            },
+            "background": {
+              "busy": false,
+              "results": 0,
+              "documentPending": false
+            },
+            "ui": {
+              "title": "NASA James Webb explained - YouTube",
+              "videoId": "6VqG3Jazrfs",
+              "status": "clean",
+              "visible": true,
+              "authorship": "unknown"
+            }
+          }
+        ],
+        "browserPath": "C:/Program Files/BraveSoftware/Brave-Browser/Application/brave.exe",
+        "node": "v24.20.0",
+        "cpu": "Intel(R) Core(TM) 3 100U",
+        "logicalCores": 8,
+        "samplesFile": "C:\\Users\\Pranav\\AppData\\Local\\Temp\\opencode\\noslop-check-video-resources-20261212.samples.jsonl",
+        "scope": "Native extension in a fresh Chromium profile on real YouTube; no request interception. Actual card click handler. Whole task-browser tree sampled every 200 ms; RSS sums may double-count shared pages, private bytes are Windows process commit. CPU includes page/browser/renderers/GPU-process work and excludes test runner/sampler. Not isolated model CPU or accuracy qualification. GPU VRAM and power/temperature not measured.",
+        "testControls": "One live NASA search; existing metadata is cached before measurement. Delete only the selected in-memory media result between three noncached scans, retaining HTTP/model caches and offscreen reuse. Repeat clicks do not delete cached results. No playback/seek/autoplay overrides.",
+        "browser": {
+          "protocolVersion": "1.3",
+          "product": "Chrome/159.0.8154.59",
+          "revision": "@c144fb58e523f3bc40fc4c79ab9b306fc041606",
+          "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36",
+          "jsVersion": "15.9.128.52"
+        },
+        "feed": {
+          "title": "NASA James Webb explained - YouTube",
+          "cards": 2,
+          "challenge": false
+        },
+        "candidateMetadata": [
+          {
+            "videoId": "6VqG3Jazrfs",
+            "title": "An Introduction to the James Webb Space Telescope Mission",
+            "storyboard": {
+              "width": 160,
+              "height": 90,
+              "count": 113
+            }
+          }
+        ],
+        "videoId": "6VqG3Jazrfs",
+        "videoTitle": "An Introduction to the James Webb Space Telescope Mission",
+        "error": "AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n+ actual - expected\n\n+ undefined\n- false\n\n    at clickCheck (D:\\Projects\\block-ai-slop\\scripts\\benchmark-media.js:63:10)\n    at async run (D:\\Projects\\block-ai-slop\\scripts\\benchmark-media.js:134:24)",
+        "samplerExit": {
+          "code": 0,
+          "signal": null,
+          "stderr": ""
+        }
+      }
+    },
+    {
+      "reportFile": "C:\\Users\\Pranav\\AppData\\Local\\Temp\\opencode\\noslop-check-video-resources-20261212-r2.json",
+      "reportSha256": "f9e283160ff3ae8b8c2a01c87f15cac656991b044f97c380c442170d4ab85b54",
+      "samplesSha256": "557a33c646425a375fd6f9e80ffc64f045045bc82a9ab28420289a09197340b3",
+      "rawReport": {
+        "recordedAt": "2026-12-12T08:26:35.862Z",
+        "status": "failed",
+        "runs": [],
+        "checkpoints": [],
+        "browserPath": "C:/Program Files/BraveSoftware/Brave-Browser/Application/brave.exe",
+        "node": "v24.20.0",
+        "cpu": "Intel(R) Core(TM) 3 100U",
+        "logicalCores": 8,
+        "samplesFile": "C:\\Users\\Pranav\\AppData\\Local\\Temp\\opencode\\noslop-check-video-resources-20261212-r2.samples.jsonl",
+        "scope": "Native extension in a fresh Chromium profile on real YouTube; no request interception. Actual card click handler. Whole task-browser tree sampled every 200 ms; RSS sums may double-count shared pages, private bytes are Windows process commit. CPU includes page/browser/renderers/GPU-process work and excludes test runner/sampler. Not isolated model CPU or accuracy qualification. GPU VRAM and power/temperature not measured.",
+        "testControls": "One live NASA search; existing metadata is cached before measurement. Delete only the selected in-memory media result between three noncached scans, retaining HTTP/model caches and offscreen reuse. Repeat clicks do not delete cached results. No playback/seek/autoplay overrides.",
+        "browser": {
+          "protocolVersion": "1.3",
+          "product": "Chrome/159.0.8154.59",
+          "revision": "@c144fb58e523f3bc40fc4c79ab9b306fc041606",
+          "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36",
+          "jsVersion": "15.9.128.52"
+        },
+        "error": "Error: Timed out: live Check video cards\n    at waitFor (D:\\Projects\\block-ai-slop\\scripts\\benchmark-media.js:31:9)\n    at async run (D:\\Projects\\block-ai-slop\\scripts\\benchmark-media.js:111:5)",
+        "samplerExit": {
+          "code": 0,
+          "signal": null,
+          "stderr": ""
+        }
+      }
+    },
+    {
+      "reportFile": "C:\\Users\\Pranav\\AppData\\Local\\Temp\\opencode\\noslop-check-video-resources-20261212-diagnostic.json",
+      "reportSha256": "7683d9bb381e5e457385d7afcc2a62e13d454731764c7a37e8b10502e1753119",
+      "samplesSha256": "9204d41eddd50bec01a4a758b25f8f5e2588b3a1138853ae1d9a1220f9436da7",
+      "rawReport": {
+        "recordedAt": "2026-12-12T08:28:23.647Z",
+        "status": "failed",
+        "runs": [],
+        "checkpoints": [],
+        "browserPath": "C:/Program Files/BraveSoftware/Brave-Browser/Application/brave.exe",
+        "node": "v24.20.0",
+        "cpu": "Intel(R) Core(TM) 3 100U",
+        "logicalCores": 8,
+        "samplesFile": "C:\\Users\\Pranav\\AppData\\Local\\Temp\\opencode\\noslop-check-video-resources-20261212-diagnostic.samples.jsonl",
+        "scope": "Native extension in a fresh Chromium profile on real YouTube; no request interception. Actual card click handler. Whole task-browser tree sampled every 200 ms; RSS sums may double-count shared pages, private bytes are Windows process commit. CPU includes page/browser/renderers/GPU-process work and excludes test runner/sampler. Not isolated model CPU or accuracy qualification. GPU VRAM and power/temperature not measured.",
+        "testControls": "One live NASA search; existing metadata is cached before measurement. Delete only the selected in-memory media result between three noncached scans, retaining HTTP/model caches and offscreen reuse. Repeat clicks do not delete cached results. No playback/seek/autoplay overrides.",
+        "browser": {
+          "protocolVersion": "1.3",
+          "product": "Chrome/159.0.8154.59",
+          "revision": "@c144fb58e523f3bc40fc4c79ab9b306fc041606",
+          "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36",
+          "jsVersion": "15.9.128.52"
+        },
+        "feed": {
+          "title": "NASA James Webb explained - YouTube",
+          "cards": 2,
+          "challenge": false
+        },
+        "candidateMetadata": [],
+        "error": "AssertionError [ERR_ASSERTION]: No visible live card supplied usable preview metadata.\n    at run (D:\\Projects\\block-ai-slop\\scripts\\benchmark-media.js:128:12)",
+        "failurePage": {
+          "title": "NASA James Webb explained - YouTube",
+          "url": "https://www.youtube.com/results?search_query=NASA+James+Webb+explained",
+          "ready": "complete",
+          "challenge": false,
+          "buttons": 0,
+          "actionContainers": 0,
+          "cards": [
+            {
+              "tag": "YTD-VIDEO-RENDERER",
+              "video": "6VqG3Jazrfs",
+              "status": "clean",
+              "title": "An Introduction to the James Webb Space Telescope Mission",
+              "menu": true,
+              "details": true,
+              "metadataClasses": [
+                "inline-metadata-badge style-scope ytd-video-meta-block",
+                "inline-metadata-item style-scope ytd-video-meta-block",
+                "inline-metadata-item style-scope ytd-video-meta-block",
+                "metadata-snippet-container-one-line style-scope ytd-video-renderer style-scope ytd-video-renderer",
+                "yt-simple-endpoint metadata-snippet-timestamp style-scope ytd-video-renderer",
+                "metadata-snippet-text-navigation style-scope ytd-video-renderer",
+                "metadata-snippet-text style-scope ytd-video-renderer"
+              ]
+            },
+            {
+              "tag": "YTD-VIDEO-RENDERER",
+              "video": "tnbSIbsF4t4",
+              "status": "clean",
+              "title": "The James Webb Space Telescope Explained In 9 Minutes",
+              "menu": true,
+              "details": true,
+              "metadataClasses": [
+                "inline-metadata-badge style-scope ytd-video-meta-block",
+                "inline-metadata-item style-scope ytd-video-meta-block",
+                "inline-metadata-item style-scope ytd-video-meta-block",
+                "metadata-snippet-container style-scope ytd-video-renderer style-scope ytd-video-renderer",
+                "yt-simple-endpoint metadata-snippet-timestamp style-scope ytd-video-renderer",
+                "metadata-snippet-text-navigation style-scope ytd-video-renderer",
+                "metadata-snippet-text style-scope ytd-video-renderer"
+              ]
+            },
+            {
+              "tag": "DIV",
+              "classes": "ytGridShelfViewModelGridShelfItem",
+              "video": "q-ShPowmTho",
+              "status": "clean",
+              "title": "NASA's James Webb Telescope Is Revealing Another Universe!",
+              "menu": false,
+              "details": false,
+              "metadataClasses": []
+            },
+            {
+              "tag": "DIV",
+              "classes": "ytGridShelfViewModelGridShelfItem",
+              "video": "VdnVnHGaAYo",
+              "status": "clean",
+              "title": "Why Is NASA’s James Webb Telescope 1.5 Million KM Away From Earth? #JWST #Shorts",
+              "menu": false,
+              "details": false,
+              "metadataClasses": []
+            },
+            {
+              "tag": "DIV",
+              "classes": "ytGridShelfViewModelGridShelfItem",
+              "video": "QkKjnyOsChs",
+              "status": "clean",
+              "title": "The James Webb Space Telescope Orbit 🔭  #Space #nasa #telescope #shorts #viral #sun #nasaupdates",
+              "menu": false,
+              "details": false,
+              "metadataClasses": []
+            },
+            {
+              "tag": "DIV",
+              "classes": "ytGridShelfViewModelGridShelfItem",
+              "video": "YTqC6oPuMhg",
+              "status": "clean",
+              "title": "James Webb Space Telescope Just Revealed the UNIVERSE'S BIGGEST SECRETS! 🔭 #jameswebbspacetelescope",
+              "menu": false,
+              "details": false,
+              "metadataClasses": []
+            }
+          ]
+        },
+        "samplerExit": {
+          "code": 0,
+          "signal": null,
+          "stderr": ""
+        }
+      }
+    }
+  ],
+  "cleanup": {
+    "remainingTaskProcesses": [],
+    "remainingTaskProfiles": [],
+    "taskPycacheRemoved": true
+  },
+  "runtimeFingerprints": {
+    "models/community-forensics-int8.onnx": {
+      "bytes": 23028026,
+      "sha256": "968f113f1107d58bfc73444b6e87020e2d541780ad43b7a1ac3e3b18b86c2bbd"
+    },
+    "media/worker.js": {
+      "bytes": 7642,
+      "sha256": "9c1d450c41d3d7de515ff71fa2780f3718ec76e15e28d1795f2733efad9283c0"
+    },
+    "media/offscreen.js": {
+      "bytes": 911,
+      "sha256": "1b085db1ab89effd292ed4e3113b8377f72643f9eb857d35900e37fe6b72b45c"
+    },
+    "background/background.js": {
+      "bytes": 17656,
+      "sha256": "edfa51b981987b809b51fbb472dfc57f5de3deeea1496d4411cf179f81735d1b"
+    },
+    "content/content.js": {
+      "bytes": 38731,
+      "sha256": "26bd7419a21e0cf14e624c25da8406031ae1024a12e791fd340f7de484dacb00"
+    },
+    "scripts/benchmark-media.js": {
+      "bytes": 14879,
+      "sha256": "ad448aed10ea0e81ad863ad1778f57214a4b4d27980636580cf696cc898967f4"
+    },
+    "scripts/sample-browser-resources.py": {
+      "bytes": 2743,
+      "sha256": "4e303dfcafe60e9cce24e54c3bd5ce4cba74f394955d63bd934f3c18d2455afe"
+    },
+    "dist/noslop-v5.2.0-chrome-web-store.zip": {
+      "bytes": 20939978,
+      "sha256": "74277f52cb68c6aed341c7ba17cfc7f954db825c8abfb77a32d7e47e6912f9a7"
+    }
+  },
+  "checks": {
+    "nativeScans": 3,
+    "identicalCachedResults": 3,
+    "workersTerminated": 3,
+    "cooledOffscreenClosed": 3,
+    "samplerAccounting": "pass",
+    "mediaAndBackgroundRegressions": "passed: node scripts/test-media.js; node scripts/test-background-validation.js"
+  },
+  "limitations": [
+    "Native measurements invoked inspectVideoFrames in the actual extension service worker; actual button path failed before inference in three fresh profiles and remains unqualified.",
+    "The native report UI visible:false reflects an absent selected-card handle after the controls disappeared, not measured card hiding. Card visibility and interaction are not qualified by this run.",
+    "One real public NASA video, three recomputations with selected media result cleared. Metadata/HTTP caches retained; first profile scan is not a guaranteed cold download or model load.",
+    "The 88204-byte result counts fetched preview payloads, including cache reads, not total network wire traffic. Cached requests preserve original download/inference metadata.",
+    "CPU and memory include YouTube, browser, renderer, utility and GPU-process activity. No matched extension-disabled control, model-only resource attribution, or percentage reduction claim.",
+    "Host load varied; four-second initial/final idle windows cannot isolate extension idle CPU or establish long-session leak freedom.",
+    "No GPU VRAM, power, temperature, frame-rate or accuracy qualification. No personal browser/profile changes or production code/package changes in this resource retest.",
+    "Context7 quota was exhausted earlier; existing project APIs and earlier official docs were reused."
+  ]
+}
