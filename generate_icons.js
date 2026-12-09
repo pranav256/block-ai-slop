@@ -73,7 +73,6 @@ function drawIcon(x, y, size) {
 
   // Background rounded squircle / shield
   const rCorner = 0.85;
-  const inBox = Math.abs(nx) < rCorner && Math.abs(ny) < rCorner;
   const dCornerX = Math.max(0, Math.abs(nx) - (rCorner - 0.25));
   const dCornerY = Math.max(0, Math.abs(ny) - (rCorner - 0.25));
   const cornerDist = Math.sqrt(dCornerX * dCornerX + dCornerY * dCornerY);
@@ -92,14 +91,13 @@ function drawIcon(x, y, size) {
 
   // Inner symbol: A circle with a diagonal slash (The universal "Block / No" symbol)
   const symRadius = 0.55;
-  const symDist = Math.sqrt(nx * nx + ny * ny);
   const ringWidth = 0.12;
 
   // Outer ring of the "no" symbol
-  const onRing = Math.abs(symDist - symRadius) < ringWidth;
+  const onRing = Math.abs(dist - symRadius) < ringWidth;
   // Diagonal slash: line y = x, distance = |y - x| / sqrt(2)
   const slashDist = Math.abs(ny - nx) / Math.SQRT2;
-  const onSlash = slashDist < (ringWidth * 0.9) && symDist < symRadius;
+  const onSlash = slashDist < (ringWidth * 0.9) && dist < symRadius;
 
   if (onRing || onSlash) {
     // Crisp amber-red accent (#f43f5e or #ef4444)
