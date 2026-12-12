@@ -5,29 +5,51 @@
 **Use local metadata, community matches, and statistical scoring to hide low-effort generated content.**
 
 [![Manifest V3](https://img.shields.io/badge/Manifest-V3-blue.svg)](https://developer.chrome.com/docs/extensions/mv3/intro/)
-[![Version](https://img.shields.io/badge/version-5.1.0-rose.svg)](#)
+[![Version](https://img.shields.io/badge/version-5.2.0-rose.svg)](#)
 [![Training Corpus](https://img.shields.io/badge/statistical%20training-local-blueviolet.svg)](community-blocklist.json)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 [![PRs Welcome](https://img.shields.io/badge/PRs-welcome-brightgreen.svg)](https://github.com/pranav256/block-ai-slop/pulls)
 [![Browser Support](https://img.shields.io/badge/Browsers-Chrome%20%7C%20Brave%20%7C%20Edge%20%7C%20Arc-orange.svg)](#installation)
 
-[Features](#key-features) • [Creator Safety](#creator-safety--zero-false-positives) • [How It Works](#how-the-engines-work) • [Installation](#installation) • [Chrome Web Store Submission](CHROME_STORE_SUBMISSION_GUIDE.md) • [Privacy Policy](PRIVACY.md) • [Contributing](#contributing)
+[Features](#key-features) • [Creator Safety](#creator-safety) • [How It Works](#how-the-engines-work) • [Installation](#installation) • [Chrome Web Store Submission](CHROME_STORE_SUBMISSION_GUIDE.md) • [Privacy Policy](PRIVACY.md) • [Contributing](#contributing)
 
 </div>
 
 ---
 
-## 🎯 Local Hybrid Detection
+## Key Features
+
+### Creator Safety
 
 > **Important Distinction:** Real human creators (such as Neil deGrasse Tyson on *StarTalk*, Steven Bartlett on *The Diary Of A CEO*, or Lex Fridman) frequently interview AI pioneers (like Geoffrey Hinton) and use AI-generated robots or backgrounds in their thumbnails.
 
 NoSlop combines native YouTube synthetic disclosures, exact community channel/video matches, contextual generation disclosures, genre heuristics, and a local nearest-example text model. Verified channels receive protection from weak automatic signals, while explicit production disclosures and exact blocklist matches still apply. Personal allow entries take priority over matching block rules.
 
-Thumbnail analysis is disabled by default. The text model uses hashed character n-grams, words, and word pairs with both slop and human examples, and abstains when positive-versus-negative evidence is insufficient. Undecided cards can be checked against public YouTube descriptions and channel IDs using bounded, cookie-free requests; classification stays local. These are heuristic scores, not proof of AI authorship or a 99% removal guarantee. See [the algorithm dossier](AUDIT_DOSSIER.md) for validation and limits.
+Thumbnails alone do not trigger blocking. The text model uses hashed character n-grams, words, and word pairs with both slop and human examples, and abstains when positive-versus-negative evidence is insufficient. Undecided cards can be checked against public YouTube descriptions and channel IDs using bounded, cookie-free requests; classification stays local. These are heuristic scores, not proof of AI authorship or a 99% removal guarantee. See [the algorithm dossier](AUDIT_DOSSIER.md) for validation and limits.
+
+Version 5.2 keeps the same text-model mathematics with compact feature/channel indexes and processes changed cards instead of rescanning the entire feed for unrelated page updates. Explicit “AI Short Film” disclosures are recognized with tutorial, review and negation controls.
+
+### Check actual video preview frames
+
+On a visible card, choose **Check video** beside **Slop**. The optional local model examines three YouTube storyboard frames around 15%, 50% and 85% of the available preview timeline. It never starts, seeks, mutes or captures playback. Results remain **Inconclusive** or show a **High visual signal**; the button's tooltip includes separate frame scores. A low score does not establish that a video is human-made, and a high score never automatically blocks it. Use your personal filtering controls to decide.
+
+Install the optional assets once when running from source:
+
+```powershell
+node scripts/setup-media.js
+```
+
+Reload the unpacked extension and refresh YouTube afterward. The installer downloads a pinned MIT-licensed 23 MB Community Forensics image model and the local ONNX Runtime; the packaged extension includes installed assets and performs no runtime model/code downloads. This image model is experimental on video previews: in a 64-clip pilot, a 0.99 threshold caught 6/24 generated clips and wrongly flagged 1/40 human clips. Smaller previews materially changed scores. This failed our automatic-blocking bar, so inspection stays on demand and advisory. There is no audio classifier or temporal-motion model.
+
+Only one inspection runs at a time, with a 20-second worker budget. It fetches up to three bounded preview images, omits cookies, keeps up to 32 results in background-worker memory, terminates the inference worker after each check and closes its offscreen document after 15 idle seconds. Unavailable/challenged previews remain unknown. This optional work adds CPU/RAM while running; it is excluded from claims about the default text-only filtering path.
+
+Live preview inspection now accepts bounded JPEG and WebP images, including WebP served at a `.jpg` URL. Native inspection of a real video passed. A separate temporal-model experiment on 64 new clips failed its recall gate, so it was not added to the extension; the [dossier](AUDIT_DOSSIER.md#follow-up-access-repair-and-a-separate-temporal-evaluation) contains the reproducible results and remaining access limits.
+
+A later offline GPTTrace v8 CPU pilot recovered two earlier misses on both detailed and reduced-resolution inputs, but took about 4–6 minutes per original scan and timed out before human-control results. It failed the runtime budget and was kept outside the extension. Recall and false-positive safety remain unqualified; [the recorded pilot](AUDIT_DOSSIER.md#gpttrace-v8-cpu-pilot-stopped-after-the-resource-gate-failed) preserves that partial result.
 
 ---
 
-## ⚡ How the Engines Work
+## How the Engines Work
 
 ```mermaid
 flowchart TD
@@ -64,20 +86,32 @@ Undecided cards can lack the description or channel ID needed for a reliable mat
 
 Reload the unpacked extension from this repository in your browser's extensions page, then refresh existing YouTube tabs. Existing sensitivity choices are preserved; **High** applies the strongest filtering.
 
+For a fresh clone, run `node scripts/setup-media.js` before the native browser/media checks and packaging below. Model and inference-runtime assets are downloaded by setup and are not tracked in Git.
+
 ```powershell
 Get-ChildItem scripts/test-*.js | ForEach-Object { node $_.FullName; if ($LASTEXITCODE) { throw $_.Name } }
 node scripts/test-detector-quality.js --aggressive
 node scripts/cdp-benchmark.js
 node scripts/live-browser-test.js
 node --expose-gc scripts/benchmark-performance.js
+node scripts/live-browser-test.js --media
+node scripts/cdp-benchmark.js --screenshot --store-assets
 node scripts/build-extension-zip.js
 ```
 
 The quality fixtures are handwritten regression cases, not a representative real-world accuracy benchmark. The Chromium fixture uses real DOM/observer behavior with mocked Chrome APIs and metadata responses. The live-browser test uses the native extension on real YouTube searches without mocks; it needs network access and exits with code 2 when YouTube is unavailable or presents a challenge. Set `NOSLOP_BROWSER` if Chromium is not at a standard installation path.
 
+For paired measurements, provide a separate checkout of baseline commit `e64ba515660d48be86c587352ba1fe44844d32db` to `node scripts/compare-performance.js <baseline-directory>` and `node scripts/benchmark-browser.js <baseline-directory>`. The scorer comparison includes typed-array backing stores; the browser fixture subtracts an extension-disabled control but excludes browser-native/GPU memory. Both report their coverage explicitly.
+
+`node scripts/test-semantic-parity.js <frozen-baseline-directory>` compares exact model features, decisions and metadata precedence with a saved working tree. `node scripts/benchmark-media.js <fresh-report.json>` measures three real Check video button requests, cache repeats and cooldown cleanup in a disposable browser; Python with psutil is required. Add `--native` only to bypass the button for a separately scoped inspector measurement. The store-asset command above captures the actual popup and clearly labeled example feed, replacing the old copied control-panel generator.
+
+Reproduce the exploratory media pilot with Python, NumPy, ONNX Runtime, PyArrow and FFmpeg installed: `python scripts/evaluate-media.py <outside-repo-directory> --per-group 8`. Dataset revision, source IDs, labels, licenses, hashes and results stay in that directory. This uses dataset-provided labels and FFmpeg preprocessing; it is not a final generalization benchmark. `node scripts/media-browser-fixture.js --fixture <same-directory>` runs browser inference on preview-sized real clips with explicitly intercepted preview transport.
+
+`scripts/live-browser-test.js --media --video <YouTube-id> --report <outside-repo-report.json>` preserves live results and bounded diagnostics. Add `--playback` only for a separate playing-video access probe in its disposable profile; this test permits autoplay, never seeks or changes the rate, and reports irregular/missing samples as inconclusive. The extension itself still uses advisory storyboards.
+
 ---
 
-## 🚀 Installation (Takes 15 Seconds)
+## Installation
 
 Works on any Chromium browser: **Google Chrome**, **Brave**, **Microsoft Edge**, **Opera**, or **Arc**.
 
@@ -85,28 +119,25 @@ Works on any Chromium browser: **Google Chrome**, **Brave**, **Microsoft Edge**,
    ```bash
    git clone https://github.com/pranav256/block-ai-slop.git
    ```
-   *(Or download the repository as a ZIP and extract it to `d:\block-ai-slop`)*
+   *(Or download the repository as a ZIP and extract it to a folder of your choice.)*
 2. Open your browser and navigate to `chrome://extensions/` (or `brave://extensions/`).
 3. Turn **ON** the **Developer mode** toggle in the top-right corner.
 4. Click **Load unpacked** in the top-left corner.
-5. Select the folder:
-   ```
-   d:\block-ai-slop
-   ```
+5. Select your cloned or extracted `block-ai-slop` folder containing `manifest.json`.
 6. Pin **NoSlop** to your browser toolbar and enjoy a clean, slop-free YouTube experience!
 
 ---
 
 ## 🤝 Crowdsource Reporting & Training Data
 
-Encountered a new AI video or channel that slipped through? **Block it without a second thought:**
+Use personal controls when you decide to hide a channel:
 
 1. **Hover over any video card on YouTube** to reveal the quick action bar:
-   * **`[Block Channel]`**: Adds an explicit personal channel override and hides it.
-   * **`[Report Slop]`**: Instantly blocks it locally, saves the channel/video details in a local report queue, and opens a pre-filled [GitHub Issue Report](https://github.com/pranav256/block-ai-slop/issues/new?template=report-slop.yml).
+   * **Slop** blocks the channel locally, saves the channel/video details in the report queue, and opens a pre-filled [GitHub issue](https://github.com/pranav256/block-ai-slop/issues/new?template=report-slop.yml).
+   * **Check video** inspects preview frames locally and leaves the decision to you.
 2. Use **Export JSON** in the popup to download the local report queue as a JSON file. The extension does not upload the queue automatically.
 3. Submitted reports can be reviewed for community entries and model-training data.
-4. Community data syncs automatically for users who enable it.
+4. The community blocklist refreshes every six hours.
 
 ---
 
@@ -141,7 +172,6 @@ block-ai-slop/
 │   └── engines/
 │       ├── scoringEngine.js            # Engine 1: Heuristic and trained text scoring
 │       ├── semanticEngine.js           # Bounded nearest-example video-text classifier
-│       ├── thumbnailEngine.js          # Engine 2: Canvas vision texture analyzer (Optional)
 │       ├── communityEngine.js          # Personal overrides and exact community indexes
 │       └── audioScriptEngine.js        # Engine 4: Generic script pattern analysis
 ├── popup/
@@ -150,7 +180,7 @@ block-ai-slop/
 │   └── popup.js                        # Settings & rule management
 ├── scripts/
 │   ├── update-community-blocklist.js   # Automated training-corpus aggregator
-│   ├── generate-cws-assets.js          # Generator for store promotional graphics & screenshots
+│   ├── cdp-benchmark.js                # DOM/native-popup checks and actual UI asset captures
 │   └── build-extension-zip.js          # Automated CWS release packaging script
 ├── store_assets/                       # 1280x800 screenshots and 920x680/440x280 promo tiles
 ├── dist/                               # Production ZIP archive ready for CWS upload
@@ -163,7 +193,7 @@ block-ai-slop/
 
 ---
 
-## 🛠️ Contributing
+## Contributing
 
 Contributions are warmly welcomed!
 * Contribute reviewed channel identities to [`community-blocklist.json`](community-blocklist.json), and video-text training examples to `content/engines/trainingData.js`. Keep evaluation cases separate from training.

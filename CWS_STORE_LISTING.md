@@ -45,10 +45,10 @@ NoSlop solves this with a multi-signal detection pipeline:
 • Trained text features: nearest-example character/word similarity with human controls and an evidence gate.
 • Verified channels are protected from weak guesses; explicit production disclosures and exact blocklist matches still apply. Personal allow choices win over matching blocks.
 • Undecided cards can use public YouTube descriptions and channel IDs, fetched without account cookies. Classification stays local.
-• Human-First Defaults: Visual thumbnail scanning is disabled by default to protect creators using AI artwork.
+• Thumbnails alone never trigger blocking. Check video preview scores remain advisory and require an explicit user request.
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-⚡ 4-ENGINE DETECTION ARCHITECTURE
+⚡ LOCAL FILTERING AND PERSONAL CONTROLS
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 1. Hybrid Scoring Engine:
    • Uses native synthetic disclosures, generation text/hashtags, and genre heuristics.
@@ -65,7 +65,7 @@ NoSlop solves this with a multi-signal detection pipeline:
    • Hover over any video card on YouTube to apply a personal override or report it with a pre-filled GitHub issue.
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-🔒 100% PRIVACY FIRST & IN-MEMORY
+🔒 LOCAL CLASSIFICATION AND TRANSPARENT REQUESTS
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 • Zero tracking, zero telemetry, zero analytics.
 • Local classification inside your browser; preferences and user reports persist in browser storage.
@@ -94,14 +94,14 @@ NoSlop has a single focused purpose: to score and hide low-effort generated cont
 Required to store user filter preferences, sensitivity, personal overrides, and optional local model training data without hitting browser quota restrictions.
 ```
 
-#### `tabs`
-```
-Used solely to update the extension action toolbar badge with the live count of blocked AI videos on the user's active YouTube tab.
-```
-
 #### `alarms`
 ```
-Used to schedule optional model training data refresh every 6 hours without running a persistent background polling loop.
+Schedules automatic community-list refresh one minute after browser startup, then every six hours, without a persistent polling loop. Refresh also runs on installation/update and continues when filtering switches are off.
+```
+
+#### `offscreen`
+```
+Hosts a disposable local inference worker only when the user clicks Check video. Three public preview frames are checked locally; the worker has a 20-second budget, and the document closes after 15 idle seconds. Scores remain advisory and never automatically block a video.
 ```
 
 #### Host Permissions: `*://*.youtube.com/*`
@@ -109,14 +109,14 @@ Used to schedule optional model training data refresh every 6 hours without runn
 Required to inspect and hide YouTube cards, and retrieve public descriptions/channel IDs without account cookies for local classification.
 ```
 
-#### Host Permissions: `*://*.ytimg.com/*` and `*://*.ggpht.com/*`
+#### Host Permissions: `*://*.ytimg.com/*`
 ```
-Required to optionally load video thumbnail image bitmaps into an offscreen HTML5 canvas element for local texture analysis only if the user explicitly enables the experimental visual thumbnail engine.
+Required for explicit Check video inspections. Storyboard previews are retrieved from ytimg.com without account cookies; preview pixels and inference stay local, and full video/audio streams are not downloaded.
 ```
 
 ### Remote Code Justification
 * **Does this extension use remote code?**
-  👉 **Select "No"**. All code is bundled locally inside the extension package conforming strictly to Manifest V3 requirements. Optional training data is retrieved strictly as static JSON via fetch.
+  👉 **Select "No"**. All JavaScript, WebAssembly and installed optional model weights are bundled locally inside the extension package. Optional community data is retrieved as static JSON; preview requests retrieve images, not executable code.
 
 ### Data Usage Declarations
 In the "Data usage" section:

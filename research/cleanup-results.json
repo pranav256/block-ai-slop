@@ -1,0 +1,2603 @@
+{
+  "schemaVersion": 1,
+  "recordedAt": "2026-12-12T14:53:44+05:30",
+  "request": "clean up everything faster cleaner better smaller codebase, be delusional and run it",
+  "runtimeRevision": "cleanup-a19cd6197567",
+  "baseline": {
+    "directory": "C:\\Users\\Pranav\\AppData\\Local\\Temp\\opencode\\noslop-cleanup-baseline-20261212-141102",
+    "savedAt": "2026-12-12T14:11:03+05:30",
+    "gitHead": "e64ba515660d48be86c587352ba1fe44844d32db",
+    "workingChangesIncluded": true
+  },
+  "sourceSize": {
+    "scope": "All first-party .js/.py/.css/.html, excluding .git/vendor/research/store_assets/.serena/.eidova/dist/__pycache__. Includes task-added helpers and tests; no minification or moved-code credit. Physical lines and UTF-8 bytes counted identically before/after.",
+    "metrics": {
+      "all": {
+        "baselineFiles": 46,
+        "candidateFiles": 44,
+        "lines": {
+          "baseline": 7991,
+          "candidate": 6830,
+          "removed": 1161,
+          "reductionPercent": 14.528844950569392,
+          "target50PercentMaximum": 3995.5,
+          "targetMet": false
+        },
+        "bytes": {
+          "baseline": 354099,
+          "candidate": 328089,
+          "removed": 26010,
+          "reductionPercent": 7.3454034041327425,
+          "target50PercentMaximum": 177049.5,
+          "targetMet": false
+        }
+      },
+      "runtime": {
+        "baselineFiles": 16,
+        "candidateFiles": 15,
+        "lines": {
+          "baseline": 3834,
+          "candidate": 3501,
+          "removed": 333,
+          "reductionPercent": 8.685446009389672,
+          "target50PercentMaximum": 1917.0,
+          "targetMet": false
+        },
+        "bytes": {
+          "baseline": 149596,
+          "candidate": 139278,
+          "removed": 10318,
+          "reductionPercent": 6.897243241797909,
+          "target50PercentMaximum": 74798.0,
+          "targetMet": false
+        }
+      },
+      "tooling": {
+        "baselineFiles": 30,
+        "candidateFiles": 29,
+        "lines": {
+          "baseline": 4157,
+          "candidate": 3329,
+          "removed": 828,
+          "reductionPercent": 19.918210247774837,
+          "target50PercentMaximum": 2078.5,
+          "targetMet": false
+        },
+        "bytes": {
+          "baseline": 204503,
+          "candidate": 188811,
+          "removed": 15692,
+          "reductionPercent": 7.673237067426884,
+          "target50PercentMaximum": 102251.5,
+          "targetMet": false
+        }
+      }
+    },
+    "baselineFiles": [
+      {
+        "file": "generate_icons.js",
+        "bytes": 3743,
+        "lines": 122,
+        "sha256": "05643d5020f2e14950076b030c32de097a6bf28732a26a8091a4848108856818"
+      },
+      {
+        "file": "background/background.js",
+        "bytes": 17656,
+        "lines": 435,
+        "sha256": "edfa51b981987b809b51fbb472dfc57f5de3deeea1496d4411cf179f81735d1b"
+      },
+      {
+        "file": "content/content.css",
+        "bytes": 7369,
+        "lines": 235,
+        "sha256": "65ecd9ee94ff2049eb511506dff73bb26b5dfba4a2f6eff4d8eb9395450e9120"
+      },
+      {
+        "file": "content/content.js",
+        "bytes": 38731,
+        "lines": 957,
+        "sha256": "26bd7419a21e0cf14e624c25da8406031ae1024a12e791fd340f7de484dacb00"
+      },
+      {
+        "file": "media/offscreen.html",
+        "bytes": 165,
+        "lines": 3,
+        "sha256": "dc0ecb54d7a0059a37157c4f65171866f1adbb4426b3ec1ce79a625f2daa7d8b"
+      },
+      {
+        "file": "media/offscreen.js",
+        "bytes": 911,
+        "lines": 18,
+        "sha256": "1b085db1ab89effd292ed4e3113b8377f72643f9eb857d35900e37fe6b72b45c"
+      },
+      {
+        "file": "media/worker.js",
+        "bytes": 7642,
+        "lines": 145,
+        "sha256": "9c1d450c41d3d7de515ff71fa2780f3718ec76e15e28d1795f2733efad9283c0"
+      },
+      {
+        "file": "popup/popup.css",
+        "bytes": 8999,
+        "lines": 508,
+        "sha256": "ad464532314c2b2c3e74a82352a3099f4c35a05ce9da8e1fcc31b25455d1bcd2"
+      },
+      {
+        "file": "popup/popup.html",
+        "bytes": 6990,
+        "lines": 170,
+        "sha256": "25ba450794a4262ca9048662d646720d23561eb89823e0e9d422246bd0f9ee29"
+      },
+      {
+        "file": "popup/popup.js",
+        "bytes": 11498,
+        "lines": 315,
+        "sha256": "2cfc403021d7348e8d01a4dc991b8b4521bb5ee153f5ef72d9c8a7a111beecc4"
+      },
+      {
+        "file": "scripts/benchmark-browser.js",
+        "bytes": 7789,
+        "lines": 102,
+        "sha256": "838cfcc99ccb450c2be9c090fdb6a13270e305a77b4186b824652b801195f52f"
+      },
+      {
+        "file": "scripts/benchmark-media.js",
+        "bytes": 14879,
+        "lines": 205,
+        "sha256": "ad448aed10ea0e81ad863ad1778f57214a4b4d27980636580cf696cc898967f4"
+      },
+      {
+        "file": "scripts/benchmark-performance.js",
+        "bytes": 6870,
+        "lines": 165,
+        "sha256": "e4cb83aa935708725b78f9a638e71699de1eae131f5cf39c7103f653199598fa"
+      },
+      {
+        "file": "scripts/build-extension-zip.js",
+        "bytes": 2989,
+        "lines": 92,
+        "sha256": "2bedd95aff8129ef1b412a3ec56d3afd5836a0ff10acf41a0219b49eb2f99507"
+      },
+      {
+        "file": "scripts/cdp-benchmark.js",
+        "bytes": 22638,
+        "lines": 297,
+        "sha256": "9c310bd1f268380b8f796df95868a3980fcfcad4d7a0c6b985127df4898ccba0"
+      },
+      {
+        "file": "scripts/compare-performance.js",
+        "bytes": 1943,
+        "lines": 28,
+        "sha256": "221aba555a3739bd83c53aa397f9c5ea0dc87497b448f5a429be2e3a79b3c1a6"
+      },
+      {
+        "file": "scripts/evaluate-gpttrace.py",
+        "bytes": 14586,
+        "lines": 259,
+        "sha256": "506af6bcb292c3380739859e91ccd6082dd2c787a475d3526bf991f8fa604abb"
+      },
+      {
+        "file": "scripts/evaluate-media.py",
+        "bytes": 8825,
+        "lines": 156,
+        "sha256": "ff6deedbd1102ef3038fb3bd6000c35f23681c0a7439cd9e73367f604c0a81a3"
+      },
+      {
+        "file": "scripts/evaluate-temporal.py",
+        "bytes": 10450,
+        "lines": 175,
+        "sha256": "69744d5bfbed299945c1bac00b88a0a8ed7e70d3df06034ffc765df7c6cfab93"
+      },
+      {
+        "file": "scripts/generate-cws-assets.js",
+        "bytes": 23433,
+        "lines": 860,
+        "sha256": "ab58aa844cf68148b93e4e9a54a92d58ac825c8424361899efcede4da5534ea0"
+      },
+      {
+        "file": "scripts/inspect-video.js",
+        "bytes": 1083,
+        "lines": 27,
+        "sha256": "c659fe605bb7cc1721a7470db594f47287b22c11814dd97ff5093e347e1e66a2"
+      },
+      {
+        "file": "scripts/live-browser-test.js",
+        "bytes": 14238,
+        "lines": 244,
+        "sha256": "b74bb2ab5b8de58d2a5e3e1a7cfd53ab93aff20e1349adfaf9101af23b93584c"
+      },
+      {
+        "file": "scripts/media-browser-fixture.js",
+        "bytes": 5844,
+        "lines": 70,
+        "sha256": "54a2b9b87985a924946ab71c3c6af9c240698bd057f339b8c04becf099fe9b8f"
+      },
+      {
+        "file": "scripts/sample-browser-resources.py",
+        "bytes": 2743,
+        "lines": 67,
+        "sha256": "4e303dfcafe60e9cce24e54c3bd5ce4cba74f394955d63bd934f3c18d2455afe"
+      },
+      {
+        "file": "scripts/setup-media.js",
+        "bytes": 5003,
+        "lines": 65,
+        "sha256": "155ecc82e9bfa0424ad33933a766b54e8f607270d680ba9741bd9f8495cdf05b"
+      },
+      {
+        "file": "scripts/test-algorithm.js",
+        "bytes": 8398,
+        "lines": 134,
+        "sha256": "c22adb4904c0d2bb78893f41e4516cb8a46f9889e4a2c317dd9d49ee03e60aa3"
+      },
+      {
+        "file": "scripts/test-asus-short.js",
+        "bytes": 1235,
+        "lines": 31,
+        "sha256": "3d11f21e506f1fdaf265252d402f215157b0fdc47e9216bf12f85839d3849647"
+      },
+      {
+        "file": "scripts/test-background-validation.js",
+        "bytes": 7222,
+        "lines": 137,
+        "sha256": "8a88c237f75abdb5be670ec288f9967a6a40828bdae206cb089d5306e68f7455"
+      },
+      {
+        "file": "scripts/test-broad-slop.js",
+        "bytes": 5927,
+        "lines": 184,
+        "sha256": "75f94892524c8a31dd9660bcc93c11bd13afa94db42a52e2a9ae12b0c0591558"
+      },
+      {
+        "file": "scripts/test-detection.js",
+        "bytes": 2774,
+        "lines": 82,
+        "sha256": "31dc6614d2dbea526740d663eae0d812b18832cfa388d8c9c2870d3f7aa3c5f4"
+      },
+      {
+        "file": "scripts/test-detector-quality.js",
+        "bytes": 7701,
+        "lines": 121,
+        "sha256": "0ea94d4155c8e252269e928a9696c7c8b440c07040d3365aff7da37f453dfb10"
+      },
+      {
+        "file": "scripts/test-fixtures.js",
+        "bytes": 3339,
+        "lines": 80,
+        "sha256": "22b7965124073e599dc49d2f0c921636f303aa97b415df9fc85f737bbeed0b4d"
+      },
+      {
+        "file": "scripts/test-learning.js",
+        "bytes": 4514,
+        "lines": 61,
+        "sha256": "0c924e2ccefe4bf23aa806c9dddb74c700b9165d7133a4375747bcb779f4d522"
+      },
+      {
+        "file": "scripts/test-media.js",
+        "bytes": 3623,
+        "lines": 57,
+        "sha256": "69c39fd715b842a47f44ebb3deff6712560b8a82a21e9138ad40be411558e445"
+      },
+      {
+        "file": "scripts/test-regressions.js",
+        "bytes": 791,
+        "lines": 24,
+        "sha256": "33499912eba11e65dd4ee010e3f9e2db541dfbbebce229d390474db75365adaa"
+      },
+      {
+        "file": "scripts/test-search-drama.js",
+        "bytes": 3283,
+        "lines": 79,
+        "sha256": "c4bd07696656e469d5bbd1afa6e0216b19397208f028ce2c14d2aa5524abdb11"
+      },
+      {
+        "file": "scripts/test-semantic-parity.js",
+        "bytes": 2410,
+        "lines": 42,
+        "sha256": "ecdfd72450deb47a5d67fcdb6dd6cf05e2be0b29096c4aa2ced38359c019e0d1"
+      },
+      {
+        "file": "scripts/test-why-blocked.js",
+        "bytes": 1954,
+        "lines": 44,
+        "sha256": "10a60ad10688ed6af7f34064a3f4b23200398e2f22960813f34b469071577fb8"
+      },
+      {
+        "file": "scripts/update-community-blocklist.js",
+        "bytes": 4276,
+        "lines": 147,
+        "sha256": "dfcfb073fc56f5db05056d684d5dcbf73e9b8c71dd11fb8bf54de6b48c4c35c6"
+      },
+      {
+        "file": "content/engines/audioScriptEngine.js",
+        "bytes": 2390,
+        "lines": 58,
+        "sha256": "2288ab4b9cfe625a6a033d8fa140462d3642968e61d820b077fbc9af611eba77"
+      },
+      {
+        "file": "content/engines/communityEngine.js",
+        "bytes": 10702,
+        "lines": 318,
+        "sha256": "ad946bea795eda2fb65934feeb9650be30b230fe8651c342d76f4f5e3da48cc9"
+      },
+      {
+        "file": "content/engines/scoringEngine.js",
+        "bytes": 12193,
+        "lines": 155,
+        "sha256": "c6f0889f0fc9078cdd4d248b1e1deb41f830eaf8d801388cdcf80954de3cdc0d"
+      },
+      {
+        "file": "content/engines/semanticEngine.js",
+        "bytes": 9146,
+        "lines": 218,
+        "sha256": "4d21d44703fe9372e9a74c220c440784641558cf9f78629fef4bbeb2dc21e3c3"
+      },
+      {
+        "file": "content/engines/textNormalization.js",
+        "bytes": 1738,
+        "lines": 52,
+        "sha256": "bdd4571abdac401d0823ac64e81bd9106c8242cc592acc37cde84c104c2f69ec"
+      },
+      {
+        "file": "content/engines/thumbnailEngine.js",
+        "bytes": 3692,
+        "lines": 111,
+        "sha256": "980fc24d2ada6039bfd6891d8ae120c99c7608d84f543e86b8b318f05925b90f"
+      },
+      {
+        "file": "content/engines/trainingData.js",
+        "bytes": 9774,
+        "lines": 136,
+        "sha256": "69767f65d3edc467f603e002645e083e7576f0dd721a1e4c2a271646de6652df"
+      }
+    ],
+    "candidateFiles": [
+      {
+        "file": "background/background.js",
+        "bytes": 17239,
+        "lines": 428,
+        "sha256": "c26660c74b947fc976b53dee3048b230ff075da971ba5b8ae207c4c435883952"
+      },
+      {
+        "file": "content/content.css",
+        "bytes": 7369,
+        "lines": 235,
+        "sha256": "65ecd9ee94ff2049eb511506dff73bb26b5dfba4a2f6eff4d8eb9395450e9120"
+      },
+      {
+        "file": "content/content.js",
+        "bytes": 36189,
+        "lines": 873,
+        "sha256": "208d0a120079d466d9b64aefeb0b869eed624c52eaa948881e47de5f0096c77c"
+      },
+      {
+        "file": "content/engines/audioScriptEngine.js",
+        "bytes": 2390,
+        "lines": 58,
+        "sha256": "2288ab4b9cfe625a6a033d8fa140462d3642968e61d820b077fbc9af611eba77"
+      },
+      {
+        "file": "content/engines/communityEngine.js",
+        "bytes": 10702,
+        "lines": 318,
+        "sha256": "ad946bea795eda2fb65934feeb9650be30b230fe8651c342d76f4f5e3da48cc9"
+      },
+      {
+        "file": "content/engines/scoringEngine.js",
+        "bytes": 12193,
+        "lines": 155,
+        "sha256": "c6f0889f0fc9078cdd4d248b1e1deb41f830eaf8d801388cdcf80954de3cdc0d"
+      },
+      {
+        "file": "content/engines/semanticEngine.js",
+        "bytes": 9146,
+        "lines": 218,
+        "sha256": "4d21d44703fe9372e9a74c220c440784641558cf9f78629fef4bbeb2dc21e3c3"
+      },
+      {
+        "file": "content/engines/textNormalization.js",
+        "bytes": 1738,
+        "lines": 52,
+        "sha256": "bdd4571abdac401d0823ac64e81bd9106c8242cc592acc37cde84c104c2f69ec"
+      },
+      {
+        "file": "content/engines/trainingData.js",
+        "bytes": 9774,
+        "lines": 136,
+        "sha256": "69767f65d3edc467f603e002645e083e7576f0dd721a1e4c2a271646de6652df"
+      },
+      {
+        "file": "generate_icons.js",
+        "bytes": 3623,
+        "lines": 120,
+        "sha256": "c94eb791ec6215cdde9344fcc0d70d5311b87639f579394c9b526aa2ba92dd73"
+      },
+      {
+        "file": "media/offscreen.html",
+        "bytes": 165,
+        "lines": 3,
+        "sha256": "dc0ecb54d7a0059a37157c4f65171866f1adbb4426b3ec1ce79a625f2daa7d8b"
+      },
+      {
+        "file": "media/offscreen.js",
+        "bytes": 911,
+        "lines": 18,
+        "sha256": "1b085db1ab89effd292ed4e3113b8377f72643f9eb857d35900e37fe6b72b45c"
+      },
+      {
+        "file": "media/worker.js",
+        "bytes": 7642,
+        "lines": 145,
+        "sha256": "9c1d450c41d3d7de515ff71fa2780f3718ec76e15e28d1795f2733efad9283c0"
+      },
+      {
+        "file": "popup/popup.css",
+        "bytes": 8784,
+        "lines": 498,
+        "sha256": "2ae67d55b70c28399cdb5c4f01617946c7c065f081d627cf1adc62cea5ca7a8f"
+      },
+      {
+        "file": "popup/popup.html",
+        "bytes": 6609,
+        "lines": 162,
+        "sha256": "e570269d063a40934fc78cf2476df84074ac36ab852d1c245a8ec674d4824272"
+      },
+      {
+        "file": "popup/popup.js",
+        "bytes": 8427,
+        "lines": 202,
+        "sha256": "d033707d0b8048bbc7f9cec30d943445af484a8e4dfca61c089d3350cfa90ddf"
+      },
+      {
+        "file": "scripts/benchmark-browser.js",
+        "bytes": 8709,
+        "lines": 118,
+        "sha256": "2ed919a116a64bb1436faa7a4cc2f4c2d4594d7851a559e8c74aed9140ab6ec7"
+      },
+      {
+        "file": "scripts/benchmark-media.js",
+        "bytes": 14883,
+        "lines": 205,
+        "sha256": "c4b01cd107cde3dd511deb96c8258a21ba552c6a23bcb00973fbd858e2623e07"
+      },
+      {
+        "file": "scripts/benchmark-performance.js",
+        "bytes": 6870,
+        "lines": 165,
+        "sha256": "e4cb83aa935708725b78f9a638e71699de1eae131f5cf39c7103f653199598fa"
+      },
+      {
+        "file": "scripts/build-extension-zip.js",
+        "bytes": 1829,
+        "lines": 48,
+        "sha256": "ba3ed4203c619ddb047cd0dbaf8101bade48391f157228b57dcf850593c10df4"
+      },
+      {
+        "file": "scripts/cdp-benchmark.js",
+        "bytes": 31328,
+        "lines": 409,
+        "sha256": "d3044ec3371e242fef7edc823dec39b54213ff22407e44b8218c47c495060cc5"
+      },
+      {
+        "file": "scripts/compare-performance.js",
+        "bytes": 1943,
+        "lines": 28,
+        "sha256": "221aba555a3739bd83c53aa397f9c5ea0dc87497b448f5a429be2e3a79b3c1a6"
+      },
+      {
+        "file": "scripts/engine-test-context.js",
+        "bytes": 389,
+        "lines": 10,
+        "sha256": "1b3a2a01d7c73c1a1d7f656edad0478af8e0e71268eb5f98b40851999d1117d7"
+      },
+      {
+        "file": "scripts/evaluate-gpttrace.py",
+        "bytes": 14586,
+        "lines": 259,
+        "sha256": "506af6bcb292c3380739859e91ccd6082dd2c787a475d3526bf991f8fa604abb"
+      },
+      {
+        "file": "scripts/evaluate-media.py",
+        "bytes": 8825,
+        "lines": 156,
+        "sha256": "ff6deedbd1102ef3038fb3bd6000c35f23681c0a7439cd9e73367f604c0a81a3"
+      },
+      {
+        "file": "scripts/evaluate-temporal.py",
+        "bytes": 10450,
+        "lines": 175,
+        "sha256": "69744d5bfbed299945c1bac00b88a0a8ed7e70d3df06034ffc765df7c6cfab93"
+      },
+      {
+        "file": "scripts/live-browser-test.js",
+        "bytes": 14238,
+        "lines": 244,
+        "sha256": "b74bb2ab5b8de58d2a5e3e1a7cfd53ab93aff20e1349adfaf9101af23b93584c"
+      },
+      {
+        "file": "scripts/media-browser-fixture.js",
+        "bytes": 5844,
+        "lines": 70,
+        "sha256": "54a2b9b87985a924946ab71c3c6af9c240698bd057f339b8c04becf099fe9b8f"
+      },
+      {
+        "file": "scripts/sample-browser-resources.py",
+        "bytes": 2743,
+        "lines": 67,
+        "sha256": "4e303dfcafe60e9cce24e54c3bd5ce4cba74f394955d63bd934f3c18d2455afe"
+      },
+      {
+        "file": "scripts/setup-media.js",
+        "bytes": 5050,
+        "lines": 66,
+        "sha256": "a8745e2d0007f93e4d925748c15cc4f41af4870674bf8df4a54243c0c28979a0"
+      },
+      {
+        "file": "scripts/test-algorithm.js",
+        "bytes": 8112,
+        "lines": 125,
+        "sha256": "5159cd7eddd9acf45e8b5d9287eb2ff8c5733d77747559c2ba5f8d109cdaad2a"
+      },
+      {
+        "file": "scripts/test-asus-short.js",
+        "bytes": 955,
+        "lines": 22,
+        "sha256": "e8fbed704166c1af2c66cac0d9692d17d8e60f412982dbf2a801a1fabddcb119"
+      },
+      {
+        "file": "scripts/test-background-validation.js",
+        "bytes": 7222,
+        "lines": 137,
+        "sha256": "8a88c237f75abdb5be670ec288f9967a6a40828bdae206cb089d5306e68f7455"
+      },
+      {
+        "file": "scripts/test-broad-slop.js",
+        "bytes": 5763,
+        "lines": 180,
+        "sha256": "b301aae72ece872517100dc212f78a40763dc732a67c24d97a5109204f55c12c"
+      },
+      {
+        "file": "scripts/test-detection.js",
+        "bytes": 2610,
+        "lines": 78,
+        "sha256": "ee3d1cb9903a45e64f967b2fa0390aee6ba7058d1fcb2140a034652eaaaf741e"
+      },
+      {
+        "file": "scripts/test-detector-quality.js",
+        "bytes": 7661,
+        "lines": 121,
+        "sha256": "f591a4e8778893d236efa4a184e8e03963e51eac6838b6d9b5c4693f785f91ba"
+      },
+      {
+        "file": "scripts/test-fixtures.js",
+        "bytes": 3025,
+        "lines": 68,
+        "sha256": "130c3d450ffb88bfca8d06a0c2f732578cb0b54238195621b5ed49f3adb40f06"
+      },
+      {
+        "file": "scripts/test-learning.js",
+        "bytes": 4328,
+        "lines": 55,
+        "sha256": "a1d38c383a90842aa7f5da7be6209b984afc147646315a6a8b949685ea3acd83"
+      },
+      {
+        "file": "scripts/test-media.js",
+        "bytes": 3623,
+        "lines": 57,
+        "sha256": "69c39fd715b842a47f44ebb3deff6712560b8a82a21e9138ad40be411558e445"
+      },
+      {
+        "file": "scripts/test-regressions.js",
+        "bytes": 555,
+        "lines": 14,
+        "sha256": "5045d8741eb26f68b2b2a382f788cc4f43a0716bc7f504a4bea496ec5de881a2"
+      },
+      {
+        "file": "scripts/test-search-drama.js",
+        "bytes": 3119,
+        "lines": 75,
+        "sha256": "47fdf5f07489fdef9b9828a3d2b5c49028fc1b16144a6e3c5f4b7c6dc73911b8"
+      },
+      {
+        "file": "scripts/test-semantic-parity.js",
+        "bytes": 4577,
+        "lines": 74,
+        "sha256": "8b8d8f90817dfb3523386fc93e772ebfc778d75ff3cea13dc233244b9e9e5474"
+      },
+      {
+        "file": "scripts/test-why-blocked.js",
+        "bytes": 1675,
+        "lines": 36,
+        "sha256": "55c4384152bfc6dec1eabcc9548543fc303c99234e76f157bd612235e58aaa70"
+      },
+      {
+        "file": "scripts/update-community-blocklist.js",
+        "bytes": 4276,
+        "lines": 147,
+        "sha256": "dfcfb073fc56f5db05056d684d5dcbf73e9b8c71dd11fb8bf54de6b48c4c35c6"
+      }
+    ]
+  },
+  "runtimeSourceSha256": {
+    "background/background.js": "c26660c74b947fc976b53dee3048b230ff075da971ba5b8ae207c4c435883952",
+    "content/content.css": "65ecd9ee94ff2049eb511506dff73bb26b5dfba4a2f6eff4d8eb9395450e9120",
+    "content/content.js": "208d0a120079d466d9b64aefeb0b869eed624c52eaa948881e47de5f0096c77c",
+    "content/engines/audioScriptEngine.js": "2288ab4b9cfe625a6a033d8fa140462d3642968e61d820b077fbc9af611eba77",
+    "content/engines/communityEngine.js": "ad946bea795eda2fb65934feeb9650be30b230fe8651c342d76f4f5e3da48cc9",
+    "content/engines/scoringEngine.js": "c6f0889f0fc9078cdd4d248b1e1deb41f830eaf8d801388cdcf80954de3cdc0d",
+    "content/engines/semanticEngine.js": "4d21d44703fe9372e9a74c220c440784641558cf9f78629fef4bbeb2dc21e3c3",
+    "content/engines/textNormalization.js": "bdd4571abdac401d0823ac64e81bd9106c8242cc592acc37cde84c104c2f69ec",
+    "content/engines/trainingData.js": "69767f65d3edc467f603e002645e083e7576f0dd721a1e4c2a271646de6652df",
+    "popup/popup.css": "2ae67d55b70c28399cdb5c4f01617946c7c065f081d627cf1adc62cea5ca7a8f",
+    "popup/popup.html": "e570269d063a40934fc78cf2476df84074ac36ab852d1c245a8ec674d4824272",
+    "popup/popup.js": "d033707d0b8048bbc7f9cec30d943445af484a8e4dfca61c089d3350cfa90ddf",
+    "media/offscreen.html": "dc0ecb54d7a0059a37157c4f65171866f1adbb4426b3ec1ce79a625f2daa7d8b",
+    "media/offscreen.js": "1b085db1ab89effd292ed4e3113b8377f72643f9eb857d35900e37fe6b72b45c",
+    "media/worker.js": "9c1d450c41d3d7de515ff71fa2780f3718ec76e15e28d1795f2733efad9283c0",
+    "manifest.json": "dbdee51bd02c8982a58820384ac49eef91c5666a548db2da56a85db57281cfe7"
+  },
+  "changes": [
+    "Removed unreachable thumbnail scanner, its manifest import, per-card crop metadata, dead popup toggle and CSS; retained real advisory video inspection.",
+    "Coalesced repeated navigation/data events into one trailing feed scan and cached channel-ID allow-entry detection at settings load.",
+    "Restored missing menu controls on cached cards; kept inspection state per card to survive button replacement during a pending request.",
+    "Consolidated duplicate popup toggles/list editing/local reads and nine test bootstraps while preserving original test engine selections.",
+    "Replaced 860-line duplicated store control-panel/asset generator with actual native-popup/DOM-fixture capture; refreshed images and authoritative submission instructions.",
+    "Removed unused tabs permission and ggpht host, obsolete 5.0/5.1 archives and unreferenced hardcoded inspect-video.js; preserved snapshots/evidence/licenses.",
+    "Used native recursive copy with failure cleanup for packaging; graceful browser shutdown and bounded Windows profile-removal retries."
+  ],
+  "browserComparison": {
+    "rawMedianNavigationTaskMs": {
+      "baseline": 158.59100000000004,
+      "candidate": 6.6710000000000385,
+      "speedup": 23.77319742167578
+    },
+    "rawReport": {
+      "capturedAt": "2026-12-12T09:13:16.849Z",
+      "browser": "C:/Program Files/BraveSoftware/Brave-Browser/Application/brave.exe",
+      "cpu": "Intel(R) Core(TM) 3 100U",
+      "runtime": "v24.20.0",
+      "scope": "Local DOM fixture with mocked Chrome APIs/metadata. Full bundled community list. Renderer JS heap excludes native buffers, browser/worker RSS and GPU; task time is renderer main-thread CPU only. Three sequential runs per version; disabled control subtracted. Not live YouTube or a long-session memory test.",
+      "summary": {
+        "startupHeapBytes": {
+          "disabled": 929152,
+          "baselineAboveControl": 4070740,
+          "candidateAboveControl": 4038496,
+          "reductionPercent": 0.792091855534871
+        },
+        "steadyHeapBytes": {
+          "disabled": 939608,
+          "baselineAboveControl": 4233464,
+          "candidateAboveControl": 4198728,
+          "reductionPercent": 0.8205101070896115
+        },
+        "playerMutationTaskMs": {
+          "disabled": 19.976999999999993,
+          "baselineAboveControl": 12.70300000000002,
+          "candidateAboveControl": 8.700000000000014,
+          "reductionPercent": 31.512241202865464
+        },
+        "navigationBurstFullScans": {
+          "disabled": 0,
+          "baselineAboveControl": 40,
+          "candidateAboveControl": 1,
+          "reductionPercent": 97.5
+        },
+        "navigationBurstTaskMs": {
+          "disabled": 2.4430000000000005,
+          "baselineAboveControl": 156.14800000000002,
+          "candidateAboveControl": 4.228000000000038,
+          "reductionPercent": 97.29231242154877
+        },
+        "scrollTaskMs": {
+          "disabled": 33.939,
+          "baselineAboveControl": 406.886,
+          "candidateAboveControl": 356.72099999999995,
+          "reductionPercent": 12.329006158973288
+        },
+        "idleTaskMs": {
+          "disabled": 3.240999999999994,
+          "baselineAboveControl": 1.9070000000000475,
+          "candidateAboveControl": 1.9520000000000093,
+          "reductionPercent": -2.3597273203964653
+        }
+      },
+      "runs": {
+        "disabled": [
+          {
+            "startupHeapBytes": 929152,
+            "steadyHeapBytes": 939608,
+            "playerMutationTaskMs": 20.296999999999997,
+            "navigationBurstFullScans": 0,
+            "navigationBurstTaskMs": 2.4430000000000005,
+            "scrollTaskMs": 33.939,
+            "idleTaskMs": 3.2099999999999906,
+            "processed": 0,
+            "blocked": 0,
+            "metadataRequests": 0
+          },
+          {
+            "startupHeapBytes": 934304,
+            "steadyHeapBytes": 946592,
+            "playerMutationTaskMs": 18.30699999999999,
+            "navigationBurstFullScans": 0,
+            "navigationBurstTaskMs": 2.729000000000009,
+            "scrollTaskMs": 31.69799999999999,
+            "idleTaskMs": 3.240999999999994,
+            "processed": 0,
+            "blocked": 0,
+            "metadataRequests": 0
+          },
+          {
+            "startupHeapBytes": 929124,
+            "steadyHeapBytes": 939580,
+            "playerMutationTaskMs": 19.976999999999993,
+            "navigationBurstFullScans": 0,
+            "navigationBurstTaskMs": 2.3620000000000028,
+            "scrollTaskMs": 42.14199999999998,
+            "idleTaskMs": 5.217,
+            "processed": 0,
+            "blocked": 0,
+            "metadataRequests": 0
+          }
+        ],
+        "baseline": [
+          {
+            "startupHeapBytes": 4988772,
+            "steadyHeapBytes": 5157140,
+            "playerMutationTaskMs": 26.014999999999954,
+            "navigationBurstFullScans": 40,
+            "navigationBurstTaskMs": 158.59100000000004,
+            "scrollTaskMs": 440.82500000000005,
+            "idleTaskMs": 0.5530000000000257,
+            "processed": 178,
+            "blocked": 36,
+            "metadataRequests": 150,
+            "model": {
+              "positiveCount": 60,
+              "negativeCount": 65,
+              "dimensions": 8192,
+              "feedbackCount": 0,
+              "prototypes": 125
+            }
+          },
+          {
+            "startupHeapBytes": 5002744,
+            "steadyHeapBytes": 5173072,
+            "playerMutationTaskMs": 32.680000000000014,
+            "navigationBurstFullScans": 40,
+            "navigationBurstTaskMs": 141.37800000000001,
+            "scrollTaskMs": 360.788,
+            "idleTaskMs": 5.148000000000041,
+            "processed": 178,
+            "blocked": 36,
+            "metadataRequests": 150,
+            "model": {
+              "positiveCount": 60,
+              "negativeCount": 65,
+              "dimensions": 8192,
+              "feedbackCount": 0,
+              "prototypes": 125
+            }
+          },
+          {
+            "startupHeapBytes": 4999892,
+            "steadyHeapBytes": 5173840,
+            "playerMutationTaskMs": 64.38100000000003,
+            "navigationBurstFullScans": 40,
+            "navigationBurstTaskMs": 269.97499999999997,
+            "scrollTaskMs": 615.696,
+            "idleTaskMs": 6.91799999999998,
+            "processed": 178,
+            "blocked": 36,
+            "metadataRequests": 150,
+            "model": {
+              "positiveCount": 60,
+              "negativeCount": 65,
+              "dimensions": 8192,
+              "feedbackCount": 0,
+              "prototypes": 125
+            }
+          }
+        ],
+        "candidate": [
+          {
+            "startupHeapBytes": 4977444,
+            "steadyHeapBytes": 5146712,
+            "playerMutationTaskMs": 28.677000000000007,
+            "navigationBurstFullScans": 1,
+            "navigationBurstTaskMs": 6.6710000000000385,
+            "scrollTaskMs": 390.65999999999997,
+            "idleTaskMs": 5.193000000000003,
+            "processed": 178,
+            "blocked": 36,
+            "metadataRequests": 150,
+            "model": {
+              "positiveCount": 60,
+              "negativeCount": 65,
+              "dimensions": 8192,
+              "feedbackCount": 0,
+              "prototypes": 125
+            }
+          },
+          {
+            "startupHeapBytes": 4967648,
+            "steadyHeapBytes": 5138336,
+            "playerMutationTaskMs": 26.21499999999999,
+            "navigationBurstFullScans": 1,
+            "navigationBurstTaskMs": 7.608000000000004,
+            "scrollTaskMs": 361.17900000000003,
+            "idleTaskMs": 5.686999999999998,
+            "processed": 178,
+            "blocked": 36,
+            "metadataRequests": 150,
+            "model": {
+              "positiveCount": 60,
+              "negativeCount": 65,
+              "dimensions": 8192,
+              "feedbackCount": 0,
+              "prototypes": 125
+            }
+          },
+          {
+            "startupHeapBytes": 4963940,
+            "steadyHeapBytes": 5127736,
+            "playerMutationTaskMs": 39.20100000000004,
+            "navigationBurstFullScans": 1,
+            "navigationBurstTaskMs": 6.635999999999975,
+            "scrollTaskMs": 583.7059999999999,
+            "idleTaskMs": 0.8890000000001397,
+            "processed": 178,
+            "blocked": 36,
+            "metadataRequests": 150,
+            "model": {
+              "positiveCount": 60,
+              "negativeCount": 65,
+              "dimensions": 8192,
+              "feedbackCount": 0,
+              "prototypes": 125
+            }
+          }
+        ]
+      }
+    },
+    "sourceLimitation": "Runtime source hashes match final tested extension. Subsequent benchmark helper edits affect only graceful shutdown/profile removal and were checked with a real single-browser cleanup run; measured workload was unchanged."
+  },
+  "scorerComparison": {
+    "rawReport": {
+      "capturedAt": "2026-12-12T09:04:08.892Z",
+      "platform": "win32",
+      "arch": "x64",
+      "cpu": "Intel(R) Core(TM) 3 100U",
+      "runtime": "v24.20.0",
+      "scope": "Node scorer only, 5,000 unique titles, same 46,884-entry corpus and 125 seeds; all heap and ArrayBuffer deltas included. Not browser process/GPU/network measurements.",
+      "summary": {
+        "meanMs": {
+          "baseline": 0.031571779999999994,
+          "candidate": 0.03221856,
+          "ratio": 0.9799252356405747,
+          "reductionPercent": -2.0486016309501975
+        },
+        "batchCpuMs": {
+          "baseline": 187,
+          "candidate": 204,
+          "ratio": 0.9166666666666666,
+          "reductionPercent": -9.090909090909083
+        },
+        "steadyHeapMB": {
+          "baseline": 3.3304977416992188,
+          "candidate": 3.3304290771484375,
+          "ratio": 1.0000206173286357,
+          "reductionPercent": 0.0020616903570136458
+        },
+        "steadyArrayBuffersMB": {
+          "baseline": 1.3105993270874023,
+          "candidate": 1.230433464050293,
+          "ratio": 1.0651525380114601,
+          "reductionPercent": 6.116733114403861
+        },
+        "steadyHeapAndBuffersMB": {
+          "baseline": 4.641097068786621,
+          "candidate": 4.5608625411987305,
+          "ratio": 1.0175919635514388,
+          "reductionPercent": 1.728783656077837
+        },
+        "rssDeltaMB": {
+          "baseline": 45.41796875,
+          "candidate": 45.48828125,
+          "ratio": 0.9984542722198368,
+          "reductionPercent": -0.15481207534187025
+        }
+      },
+      "runs": {
+        "baseline": [
+          {
+            "runtime": "v24.20.0",
+            "iterations": 5000,
+            "meanMs": 0.031571779999999994,
+            "batchCpuMs": 219,
+            "initializedHeapMB": 2.4146575927734375,
+            "steadyHeapMB": 3.3304977416992188,
+            "steadyArrayBuffersMB": 1.2488584518432617,
+            "steadyHeapAndBuffersMB": 4.5793561935424805,
+            "rssDeltaMB": 45.41796875,
+            "totalRunMs": 329.112
+          },
+          {
+            "runtime": "v24.20.0",
+            "iterations": 5000,
+            "meanMs": 0.031651660000000005,
+            "batchCpuMs": 172,
+            "initializedHeapMB": 2.4146575927734375,
+            "steadyHeapMB": 3.3304977416992188,
+            "steadyArrayBuffersMB": 1.3105993270874023,
+            "steadyHeapAndBuffersMB": 4.641097068786621,
+            "rssDeltaMB": 45.75390625,
+            "totalRunMs": 330.904
+          },
+          {
+            "runtime": "v24.20.0",
+            "iterations": 5000,
+            "meanMs": 0.03143836,
+            "batchCpuMs": 187,
+            "initializedHeapMB": 2.4147720336914062,
+            "steadyHeapMB": 3.3309402465820312,
+            "steadyArrayBuffersMB": 1.4885873794555664,
+            "steadyHeapAndBuffersMB": 4.819527626037598,
+            "rssDeltaMB": 45.07421875,
+            "totalRunMs": 333.172
+          }
+        ],
+        "candidate": [
+          {
+            "runtime": "v24.20.0",
+            "iterations": 5000,
+            "meanMs": 0.03137594,
+            "batchCpuMs": 172,
+            "initializedHeapMB": 2.4146575927734375,
+            "steadyHeapMB": 3.33056640625,
+            "steadyArrayBuffersMB": 1.6352109909057617,
+            "steadyHeapAndBuffersMB": 4.965777397155762,
+            "rssDeltaMB": 45.48828125,
+            "totalRunMs": 320.01
+          },
+          {
+            "runtime": "v24.20.0",
+            "iterations": 5000,
+            "meanMs": 0.03221856,
+            "batchCpuMs": 204,
+            "initializedHeapMB": 2.4145431518554688,
+            "steadyHeapMB": 3.329803466796875,
+            "steadyArrayBuffersMB": 1.2197141647338867,
+            "steadyHeapAndBuffersMB": 4.549517631530762,
+            "rssDeltaMB": 45.44140625,
+            "totalRunMs": 372.9545
+          },
+          {
+            "runtime": "v24.20.0",
+            "iterations": 5000,
+            "meanMs": 0.03244634,
+            "batchCpuMs": 219,
+            "initializedHeapMB": 2.4145431518554688,
+            "steadyHeapMB": 3.3304290771484375,
+            "steadyArrayBuffersMB": 1.230433464050293,
+            "steadyHeapAndBuffersMB": 4.5608625411987305,
+            "rssDeltaMB": 45.52734375,
+            "totalRunMs": 336.1974
+          }
+        ]
+      }
+    },
+    "interpretation": "Scoring/semantic source is unchanged. Small short-run timing variation does not establish an engine speed improvement; 3-run median per-card was about 2% slower in this comparison."
+  },
+  "liveButton": {
+    "status": "pass",
+    "failedReadinessAttempt": {
+      "recordedAt": "2026-12-12T09:13:44.638Z",
+      "status": "failed",
+      "runs": [],
+      "checkpoints": [],
+      "browserPath": "C:/Program Files/BraveSoftware/Brave-Browser/Application/brave.exe",
+      "node": "v24.20.0",
+      "cpu": "Intel(R) Core(TM) 3 100U",
+      "logicalCores": 8,
+      "samplesFile": "C:\\Users\\Pranav\\AppData\\Local\\Temp\\opencode\\noslop-cleanup-live-button-20261212.samples.jsonl",
+      "scope": "Native extension in a fresh Chromium profile on real YouTube; no request interception. Invocation is recorded separately. Whole task-browser tree sampled every 200 ms; RSS sums may double-count shared pages, private bytes are Windows process commit. CPU includes page/browser/renderers/GPU-process work and excludes test runner/sampler. Not isolated model CPU or accuracy qualification. GPU VRAM and power/temperature not measured.",
+      "invocation": "Actual card click handler",
+      "testControls": "One live NASA search; existing metadata is cached before measurement. Delete only the selected in-memory media result between three noncached scans, retaining HTTP/model caches and offscreen reuse. Repeat clicks do not delete cached results. No playback/seek/autoplay overrides.",
+      "browser": {
+        "protocolVersion": "1.3",
+        "product": "Chrome/159.0.8154.59",
+        "revision": "@c144fb58e523f3bc40fc4c79ab9b306fc041606",
+        "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36",
+        "jsVersion": "15.9.128.52"
+      },
+      "error": "Error: Timed out: live Check video cards\n    at waitFor (D:\\Projects\\block-ai-slop\\scripts\\benchmark-media.js:33:9)\n    at async run (D:\\Projects\\block-ai-slop\\scripts\\benchmark-media.js:118:5)",
+      "failurePage": {
+        "title": "NASA James Webb explained - YouTube",
+        "url": "https://www.youtube.com/results?search_query=NASA+James+Webb+explained",
+        "ready": "interactive",
+        "challenge": false,
+        "buttons": 3,
+        "actionContainers": 3,
+        "cards": [
+          {
+            "tag": "DIV",
+            "classes": "ytGridShelfViewModelGridShelfItem",
+            "video": "q-ShPowmTho",
+            "status": "clean",
+            "title": "NASA's James Webb Telescope Is Revealing Another Universe!",
+            "menu": false,
+            "details": false,
+            "metadataClasses": []
+          },
+          {
+            "tag": "DIV",
+            "classes": "ytGridShelfViewModelGridShelfItem",
+            "video": "YTqC6oPuMhg",
+            "status": "clean",
+            "title": "James Webb Space Telescope Just Revealed the UNIVERSE'S BIGGEST SECRETS! 🔭 #jameswebbspacetelescope",
+            "menu": false,
+            "details": false,
+            "metadataClasses": []
+          },
+          {
+            "tag": "DIV",
+            "classes": "ytGridShelfViewModelGridShelfItem",
+            "video": "VdnVnHGaAYo",
+            "status": "clean",
+            "title": "Why Is NASA’s James Webb Telescope 1.5 Million KM Away From Earth? #JWST #Shorts",
+            "menu": false,
+            "details": false,
+            "metadataClasses": []
+          },
+          {
+            "tag": "DIV",
+            "classes": "ytGridShelfViewModelGridShelfItem",
+            "video": "Z_lLjIsZRG8",
+            "status": "clean",
+            "title": "How Does the James Webb Space Telescope Work? A NASA Engineer Explains. #shorts",
+            "menu": false,
+            "details": false,
+            "metadataClasses": []
+          },
+          {
+            "tag": "DIV",
+            "classes": "ytGridShelfViewModelGridShelfItem",
+            "video": "QkKjnyOsChs",
+            "status": "clean",
+            "title": "The James Webb Space Telescope Orbit 🔭  #Space #nasa #telescope #shorts #viral #sun #nasaupdates",
+            "menu": false,
+            "details": false,
+            "metadataClasses": []
+          },
+          {
+            "tag": "YTD-VIDEO-RENDERER",
+            "video": "6VqG3Jazrfs",
+            "status": "clean",
+            "title": "An Introduction to the James Webb Space Telescope Mission",
+            "menu": true,
+            "details": true,
+            "metadataClasses": [
+              "inline-metadata-badge style-scope ytd-video-meta-block",
+              "inline-metadata-item style-scope ytd-video-meta-block",
+              "inline-metadata-item style-scope ytd-video-meta-block",
+              "metadata-snippet-container-one-line style-scope ytd-video-renderer style-scope ytd-video-renderer",
+              "yt-simple-endpoint metadata-snippet-timestamp style-scope ytd-video-renderer",
+              "metadata-snippet-text-navigation style-scope ytd-video-renderer",
+              "metadata-snippet-text style-scope ytd-video-renderer"
+            ],
+            "actions": "<div class=\"noslop-title-actions\"><button class=\"noslop-title-btn noslop-report-btn\" type=\"button\" title=\"1-Click: Auto-block channel &quot;NASA Goddard&quot; and report as AI slop\">\n      <svg viewBox=\"0 0 24 24\" width=\"12\" height=\"12\" stroke=\"currentColor\" stroke-width=\"2\" fill=\"none\">\n        <path d=\"M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z\"></path>\n        <line x1=\"4\" y1=\"22\" x2=\"4\" y2=\"15\"></line>\n      </svg>\n      <span>⚑ Slop</span>\n    </button><button class=\"noslop-title-btn\" data-noslop-inspect=\"true\" type=\"button\" aria-live=\"polite\" aria-busy=\"false\" title=\"Inspect three video preview frames locally. Model evidence is inconclusive; it never automatically hides a video.\">Check video</button></div>"
+          }
+        ]
+      },
+      "samplerExit": {
+        "code": 0,
+        "signal": null,
+        "stderr": ""
+      }
+    },
+    "rawReport": {
+      "recordedAt": "2026-12-12T09:17:08.665Z",
+      "status": "pass",
+      "runs": [
+        {
+          "index": 1,
+          "started": 1797067050957,
+          "finished": 1797067061805,
+          "wallMs": 10848,
+          "busy": {
+            "title": "NASA James Webb explained - YouTube",
+            "videoId": "6VqG3Jazrfs",
+            "status": "clean",
+            "visible": true,
+            "media": "checking",
+            "authorship": "unknown",
+            "button": "Checking…",
+            "disabled": true,
+            "tooltip": "Inspect three video preview frames locally. Model evidence is inconclusive; it never automatically hides a video.",
+            "busy": "true"
+          },
+          "after": {
+            "title": "NASA James Webb explained - YouTube",
+            "videoId": "6VqG3Jazrfs",
+            "status": "clean",
+            "visible": true,
+            "media": "analyzed",
+            "authorship": "unknown",
+            "scores": "[0.03337366144925124,0.0007129370468567774,0.00006359455903284141]",
+            "button": "Inconclusive",
+            "disabled": false,
+            "tooltip": "Visual model scores: 0.033, 0.001, 0.000. Image-model evidence from three preview frames; video authorship and audio remain unverified. Scores are not authorship probabilities.",
+            "busy": "false"
+          },
+          "result": {
+            "videoId": "6VqG3Jazrfs",
+            "status": "analyzed",
+            "authorship": "unknown",
+            "model": "Community Forensics INT8",
+            "modelRevision": "ac6ee457bea904a373065754107451793b56db00",
+            "frameScores": [
+              0.03337366144925124,
+              0.0007129370468567774,
+              6.359455903284141e-05
+            ],
+            "medianScore": 0.0007129370468567774,
+            "sampledTimes": [
+              32,
+              112,
+              192
+            ],
+            "inferenceMs": 4277.30000000447,
+            "downloadBytes": 88204,
+            "reason": "Image-model evidence from three preview frames; video authorship and audio remain unverified."
+          },
+          "cached": {
+            "started": 1797067061827,
+            "finished": 1797067061850,
+            "wallMs": 23,
+            "busy": {
+              "title": "NASA James Webb explained - YouTube",
+              "videoId": "6VqG3Jazrfs",
+              "status": "clean",
+              "visible": true,
+              "media": "analyzed",
+              "authorship": "unknown",
+              "scores": "[0.03337366144925124,0.0007129370468567774,0.00006359455903284141]",
+              "button": "Inconclusive",
+              "disabled": false,
+              "tooltip": "Visual model scores: 0.033, 0.001, 0.000. Image-model evidence from three preview frames; video authorship and audio remain unverified. Scores are not authorship probabilities.",
+              "busy": "false"
+            },
+            "after": {
+              "title": "NASA James Webb explained - YouTube",
+              "videoId": "6VqG3Jazrfs",
+              "status": "clean",
+              "visible": true,
+              "media": "analyzed",
+              "authorship": "unknown",
+              "scores": "[0.03337366144925124,0.0007129370468567774,0.00006359455903284141]",
+              "button": "Inconclusive",
+              "disabled": false,
+              "tooltip": "Visual model scores: 0.033, 0.001, 0.000. Image-model evidence from three preview frames; video authorship and audio remain unverified. Scores are not authorship probabilities.",
+              "busy": "false"
+            },
+            "result": {
+              "videoId": "6VqG3Jazrfs",
+              "status": "analyzed",
+              "authorship": "unknown",
+              "model": "Community Forensics INT8",
+              "modelRevision": "ac6ee457bea904a373065754107451793b56db00",
+              "frameScores": [
+                0.03337366144925124,
+                0.0007129370468567774,
+                6.359455903284141e-05
+              ],
+              "medianScore": 0.0007129370468567774,
+              "sampledTimes": [
+                32,
+                112,
+                192
+              ],
+              "inferenceMs": 4277.30000000447,
+              "downloadBytes": 88204,
+              "reason": "Image-model evidence from three preview frames; video authorship and audio remain unverified."
+            }
+          }
+        },
+        {
+          "index": 2,
+          "started": 1797067079871,
+          "finished": 1797067083999,
+          "wallMs": 4128,
+          "busy": {
+            "title": "NASA James Webb explained - YouTube",
+            "videoId": "6VqG3Jazrfs",
+            "status": "clean",
+            "visible": true,
+            "media": "checking",
+            "authorship": "unknown",
+            "button": "Checking…",
+            "disabled": true,
+            "tooltip": "Inspect three video preview frames locally. Model evidence is inconclusive; it never automatically hides a video.",
+            "busy": "true"
+          },
+          "after": {
+            "title": "NASA James Webb explained - YouTube",
+            "videoId": "6VqG3Jazrfs",
+            "status": "clean",
+            "visible": true,
+            "media": "analyzed",
+            "authorship": "unknown",
+            "scores": "[0.03337366144925124,0.0007129370468567774,0.00006359455903284141]",
+            "button": "Inconclusive",
+            "disabled": false,
+            "tooltip": "Visual model scores: 0.033, 0.001, 0.000. Image-model evidence from three preview frames; video authorship and audio remain unverified. Scores are not authorship probabilities.",
+            "busy": "false"
+          },
+          "result": {
+            "videoId": "6VqG3Jazrfs",
+            "status": "analyzed",
+            "authorship": "unknown",
+            "model": "Community Forensics INT8",
+            "modelRevision": "ac6ee457bea904a373065754107451793b56db00",
+            "frameScores": [
+              0.03337366144925124,
+              0.0007129370468567774,
+              6.359455903284141e-05
+            ],
+            "medianScore": 0.0007129370468567774,
+            "sampledTimes": [
+              32,
+              112,
+              192
+            ],
+            "inferenceMs": 3540.39999999851,
+            "downloadBytes": 88204,
+            "reason": "Image-model evidence from three preview frames; video authorship and audio remain unverified."
+          },
+          "cached": {
+            "started": 1797067084014,
+            "finished": 1797067084033,
+            "wallMs": 19,
+            "busy": {
+              "title": "NASA James Webb explained - YouTube",
+              "videoId": "6VqG3Jazrfs",
+              "status": "clean",
+              "visible": true,
+              "media": "analyzed",
+              "authorship": "unknown",
+              "scores": "[0.03337366144925124,0.0007129370468567774,0.00006359455903284141]",
+              "button": "Inconclusive",
+              "disabled": false,
+              "tooltip": "Visual model scores: 0.033, 0.001, 0.000. Image-model evidence from three preview frames; video authorship and audio remain unverified. Scores are not authorship probabilities.",
+              "busy": "false"
+            },
+            "after": {
+              "title": "NASA James Webb explained - YouTube",
+              "videoId": "6VqG3Jazrfs",
+              "status": "clean",
+              "visible": true,
+              "media": "analyzed",
+              "authorship": "unknown",
+              "scores": "[0.03337366144925124,0.0007129370468567774,0.00006359455903284141]",
+              "button": "Inconclusive",
+              "disabled": false,
+              "tooltip": "Visual model scores: 0.033, 0.001, 0.000. Image-model evidence from three preview frames; video authorship and audio remain unverified. Scores are not authorship probabilities.",
+              "busy": "false"
+            },
+            "result": {
+              "videoId": "6VqG3Jazrfs",
+              "status": "analyzed",
+              "authorship": "unknown",
+              "model": "Community Forensics INT8",
+              "modelRevision": "ac6ee457bea904a373065754107451793b56db00",
+              "frameScores": [
+                0.03337366144925124,
+                0.0007129370468567774,
+                6.359455903284141e-05
+              ],
+              "medianScore": 0.0007129370468567774,
+              "sampledTimes": [
+                32,
+                112,
+                192
+              ],
+              "inferenceMs": 3540.39999999851,
+              "downloadBytes": 88204,
+              "reason": "Image-model evidence from three preview frames; video authorship and audio remain unverified."
+            }
+          }
+        },
+        {
+          "index": 3,
+          "started": 1797067102063,
+          "finished": 1797067107063,
+          "wallMs": 5000,
+          "busy": {
+            "title": "NASA James Webb explained - YouTube",
+            "videoId": "6VqG3Jazrfs",
+            "status": "clean",
+            "visible": true,
+            "media": "checking",
+            "authorship": "unknown",
+            "button": "Checking…",
+            "disabled": true,
+            "tooltip": "Inspect three video preview frames locally. Model evidence is inconclusive; it never automatically hides a video.",
+            "busy": "true"
+          },
+          "after": {
+            "title": "NASA James Webb explained - YouTube",
+            "videoId": "6VqG3Jazrfs",
+            "status": "clean",
+            "visible": true,
+            "media": "analyzed",
+            "authorship": "unknown",
+            "scores": "[0.03337366144925124,0.0007129370468567774,0.00006359455903284141]",
+            "button": "Inconclusive",
+            "disabled": false,
+            "tooltip": "Visual model scores: 0.033, 0.001, 0.000. Image-model evidence from three preview frames; video authorship and audio remain unverified. Scores are not authorship probabilities.",
+            "busy": "false"
+          },
+          "result": {
+            "videoId": "6VqG3Jazrfs",
+            "status": "analyzed",
+            "authorship": "unknown",
+            "model": "Community Forensics INT8",
+            "modelRevision": "ac6ee457bea904a373065754107451793b56db00",
+            "frameScores": [
+              0.03337366144925124,
+              0.0007129370468567774,
+              6.359455903284141e-05
+            ],
+            "medianScore": 0.0007129370468567774,
+            "sampledTimes": [
+              32,
+              112,
+              192
+            ],
+            "inferenceMs": 4481.80000000447,
+            "downloadBytes": 88204,
+            "reason": "Image-model evidence from three preview frames; video authorship and audio remain unverified."
+          },
+          "cached": {
+            "started": 1797067107077,
+            "finished": 1797067107085,
+            "wallMs": 8,
+            "busy": {
+              "title": "NASA James Webb explained - YouTube",
+              "videoId": "6VqG3Jazrfs",
+              "status": "clean",
+              "visible": true,
+              "media": "analyzed",
+              "authorship": "unknown",
+              "scores": "[0.03337366144925124,0.0007129370468567774,0.00006359455903284141]",
+              "button": "Inconclusive",
+              "disabled": false,
+              "tooltip": "Visual model scores: 0.033, 0.001, 0.000. Image-model evidence from three preview frames; video authorship and audio remain unverified. Scores are not authorship probabilities.",
+              "busy": "false"
+            },
+            "after": {
+              "title": "NASA James Webb explained - YouTube",
+              "videoId": "6VqG3Jazrfs",
+              "status": "clean",
+              "visible": true,
+              "media": "analyzed",
+              "authorship": "unknown",
+              "scores": "[0.03337366144925124,0.0007129370468567774,0.00006359455903284141]",
+              "button": "Inconclusive",
+              "disabled": false,
+              "tooltip": "Visual model scores: 0.033, 0.001, 0.000. Image-model evidence from three preview frames; video authorship and audio remain unverified. Scores are not authorship probabilities.",
+              "busy": "false"
+            },
+            "result": {
+              "videoId": "6VqG3Jazrfs",
+              "status": "analyzed",
+              "authorship": "unknown",
+              "model": "Community Forensics INT8",
+              "modelRevision": "ac6ee457bea904a373065754107451793b56db00",
+              "frameScores": [
+                0.03337366144925124,
+                0.0007129370468567774,
+                6.359455903284141e-05
+              ],
+              "medianScore": 0.0007129370468567774,
+              "sampledTimes": [
+                32,
+                112,
+                192
+              ],
+              "inferenceMs": 4481.80000000447,
+              "downloadBytes": 88204,
+              "reason": "Image-model evidence from three preview frames; video authorship and audio remain unverified."
+            }
+          }
+        }
+      ],
+      "checkpoints": [
+        {
+          "name": "before-checks",
+          "timeMs": 1797067050945,
+          "offscreenCount": 0,
+          "mediaWorkers": 0,
+          "nativeProcesses": [
+            {
+              "type": "browser",
+              "id": 28796,
+              "cpuTime": 3.862434
+            },
+            {
+              "type": "renderer",
+              "id": 26764,
+              "cpuTime": 0.060379
+            },
+            {
+              "type": "renderer",
+              "id": 28332,
+              "cpuTime": 0.095478
+            },
+            {
+              "type": "renderer",
+              "id": 18036,
+              "cpuTime": 0.579407
+            },
+            {
+              "type": "renderer",
+              "id": 27156,
+              "cpuTime": 9.507792
+            },
+            {
+              "type": "GPU",
+              "id": 26592,
+              "cpuTime": 5.942596
+            },
+            {
+              "type": "network.mojom.NetworkService",
+              "id": 27248,
+              "cpuTime": 2.264874
+            },
+            {
+              "type": "storage.mojom.StorageService",
+              "id": 18472,
+              "cpuTime": 0.043752
+            },
+            {
+              "type": "audio.mojom.AudioService",
+              "id": 28076,
+              "cpuTime": 0.132363
+            }
+          ],
+          "pageMetrics": {
+            "Timestamp": 61721.214837,
+            "AudioHandlers": 0,
+            "AudioWorkletProcessors": 0,
+            "Documents": 6,
+            "Frames": 4,
+            "JSEventListeners": 5488,
+            "LayoutObjects": 3238,
+            "MediaKeySessions": 0,
+            "MediaKeys": 0,
+            "Nodes": 25491,
+            "Resources": 250,
+            "ContextLifecycleStateObservers": 117,
+            "V8PerContextDatas": 5,
+            "WorkerGlobalScopes": 1,
+            "UACSSResources": 0,
+            "RTCPeerConnections": 0,
+            "ResourceFetchers": 8,
+            "AdSubframes": 0,
+            "DetachedScriptStates": 2,
+            "ArrayBufferContents": 95,
+            "LayoutCount": 91,
+            "RecalcStyleCount": 152,
+            "LayoutDuration": 0.409617,
+            "RecalcStyleDuration": 0.186571,
+            "DevToolsCommandDuration": 0.019003,
+            "ScriptDuration": 4.545087,
+            "V8CompileDuration": 0.030467,
+            "TaskDuration": 6.797392,
+            "TaskOtherDuration": 1.606647,
+            "ThreadTime": 6.644127,
+            "ProcessTime": 9.507988,
+            "JSHeapUsedSize": 87995708,
+            "JSHeapTotalSize": 139284480,
+            "FirstMeaningfulPaint": 61704.671922,
+            "DomContentLoaded": 61704.597107,
+            "NavigationStart": 61699.67112
+          },
+          "background": {
+            "busy": false,
+            "results": 0,
+            "documentPending": false
+          },
+          "ui": {
+            "title": "NASA James Webb explained - YouTube",
+            "videoId": "6VqG3Jazrfs",
+            "status": "clean",
+            "visible": true,
+            "authorship": "unknown",
+            "button": "Check video",
+            "disabled": false,
+            "tooltip": "Inspect three video preview frames locally. Model evidence is inconclusive; it never automatically hides a video.",
+            "busy": "false"
+          }
+        },
+        {
+          "name": "after-scan-1",
+          "timeMs": 1797067061813,
+          "offscreenCount": 1,
+          "mediaWorkers": 0,
+          "nativeProcesses": [
+            {
+              "type": "browser",
+              "id": 28796,
+              "cpuTime": 5.76169
+            },
+            {
+              "type": "renderer",
+              "id": 28332,
+              "cpuTime": 0.095651
+            },
+            {
+              "type": "renderer",
+              "id": 18036,
+              "cpuTime": 7.210524
+            },
+            {
+              "type": "renderer",
+              "id": 3440,
+              "cpuTime": 0.051235
+            },
+            {
+              "type": "renderer",
+              "id": 27156,
+              "cpuTime": 10.155568
+            },
+            {
+              "type": "GPU",
+              "id": 26592,
+              "cpuTime": 6.08705
+            },
+            {
+              "type": "network.mojom.NetworkService",
+              "id": 27248,
+              "cpuTime": 3.014966
+            },
+            {
+              "type": "storage.mojom.StorageService",
+              "id": 18472,
+              "cpuTime": 0.043999
+            },
+            {
+              "type": "audio.mojom.AudioService",
+              "id": 28076,
+              "cpuTime": 0.133502
+            }
+          ],
+          "pageMetrics": {
+            "Timestamp": 61732.082444,
+            "AudioHandlers": 0,
+            "AudioWorkletProcessors": 0,
+            "Documents": 6,
+            "Frames": 4,
+            "JSEventListeners": 5208,
+            "LayoutObjects": 3232,
+            "MediaKeySessions": 0,
+            "MediaKeys": 0,
+            "Nodes": 24497,
+            "Resources": 163,
+            "ContextLifecycleStateObservers": 115,
+            "V8PerContextDatas": 5,
+            "WorkerGlobalScopes": 1,
+            "UACSSResources": 0,
+            "RTCPeerConnections": 0,
+            "ResourceFetchers": 8,
+            "AdSubframes": 0,
+            "DetachedScriptStates": 2,
+            "ArrayBufferContents": 36,
+            "LayoutCount": 93,
+            "RecalcStyleCount": 158,
+            "LayoutDuration": 0.419496,
+            "RecalcStyleDuration": 0.190703,
+            "DevToolsCommandDuration": 0.071539,
+            "ScriptDuration": 4.684473,
+            "V8CompileDuration": 0.030467,
+            "TaskDuration": 7.184147,
+            "TaskOtherDuration": 1.787469,
+            "ThreadTime": 7.063336,
+            "ProcessTime": 10.155775,
+            "JSHeapUsedSize": 66680868,
+            "JSHeapTotalSize": 71118848,
+            "FirstMeaningfulPaint": 61704.671922,
+            "DomContentLoaded": 61704.597107,
+            "NavigationStart": 61699.67112
+          },
+          "background": {
+            "busy": false,
+            "results": 1,
+            "documentPending": true
+          },
+          "ui": {
+            "title": "NASA James Webb explained - YouTube",
+            "videoId": "6VqG3Jazrfs",
+            "status": "clean",
+            "visible": true,
+            "media": "analyzed",
+            "authorship": "unknown",
+            "scores": "[0.03337366144925124,0.0007129370468567774,0.00006359455903284141]",
+            "button": "Inconclusive",
+            "disabled": false,
+            "tooltip": "Visual model scores: 0.033, 0.001, 0.000. Image-model evidence from three preview frames; video authorship and audio remain unverified. Scores are not authorship probabilities.",
+            "busy": "false"
+          }
+        },
+        {
+          "name": "cooled-1",
+          "timeMs": 1797067079863,
+          "offscreenCount": 0,
+          "mediaWorkers": 0,
+          "nativeProcesses": [
+            {
+              "type": "browser",
+              "id": 28796,
+              "cpuTime": 7.095176
+            },
+            {
+              "type": "renderer",
+              "id": 28332,
+              "cpuTime": 0.095784
+            },
+            {
+              "type": "renderer",
+              "id": 18036,
+              "cpuTime": 7.217698
+            },
+            {
+              "type": "renderer",
+              "id": 3440,
+              "cpuTime": 0.051355
+            },
+            {
+              "type": "renderer",
+              "id": 27156,
+              "cpuTime": 10.860937
+            },
+            {
+              "type": "GPU",
+              "id": 26592,
+              "cpuTime": 6.188886
+            },
+            {
+              "type": "network.mojom.NetworkService",
+              "id": 27248,
+              "cpuTime": 3.418959
+            },
+            {
+              "type": "storage.mojom.StorageService",
+              "id": 18472,
+              "cpuTime": 0.044156
+            },
+            {
+              "type": "audio.mojom.AudioService",
+              "id": 28076,
+              "cpuTime": 0.133708
+            }
+          ],
+          "pageMetrics": {
+            "Timestamp": 61750.131887,
+            "AudioHandlers": 0,
+            "AudioWorkletProcessors": 0,
+            "Documents": 6,
+            "Frames": 4,
+            "JSEventListeners": 5208,
+            "LayoutObjects": 3227,
+            "MediaKeySessions": 0,
+            "MediaKeys": 0,
+            "Nodes": 24494,
+            "Resources": 160,
+            "ContextLifecycleStateObservers": 109,
+            "V8PerContextDatas": 5,
+            "WorkerGlobalScopes": 0,
+            "UACSSResources": 0,
+            "RTCPeerConnections": 0,
+            "ResourceFetchers": 6,
+            "AdSubframes": 0,
+            "DetachedScriptStates": 2,
+            "ArrayBufferContents": 35,
+            "LayoutCount": 95,
+            "RecalcStyleCount": 187,
+            "LayoutDuration": 0.420124,
+            "RecalcStyleDuration": 0.193841,
+            "DevToolsCommandDuration": 0.076043,
+            "ScriptDuration": 4.709069,
+            "V8CompileDuration": 0.030467,
+            "TaskDuration": 7.516108,
+            "TaskOtherDuration": 2.086564,
+            "ThreadTime": 7.4526,
+            "ProcessTime": 10.861143,
+            "JSHeapUsedSize": 67882068,
+            "JSHeapTotalSize": 76636160,
+            "FirstMeaningfulPaint": 61704.671922,
+            "DomContentLoaded": 61704.597107,
+            "NavigationStart": 61699.67112
+          },
+          "background": {
+            "busy": false,
+            "results": 1,
+            "documentPending": false
+          },
+          "ui": {
+            "title": "NASA James Webb explained - YouTube",
+            "videoId": "6VqG3Jazrfs",
+            "status": "clean",
+            "visible": true,
+            "media": "analyzed",
+            "authorship": "unknown",
+            "scores": "[0.03337366144925124,0.0007129370468567774,0.00006359455903284141]",
+            "button": "Inconclusive",
+            "disabled": false,
+            "tooltip": "Visual model scores: 0.033, 0.001, 0.000. Image-model evidence from three preview frames; video authorship and audio remain unverified. Scores are not authorship probabilities.",
+            "busy": "false"
+          }
+        },
+        {
+          "name": "after-scan-2",
+          "timeMs": 1797067084007,
+          "offscreenCount": 1,
+          "mediaWorkers": 0,
+          "nativeProcesses": [
+            {
+              "type": "browser",
+              "id": 28796,
+              "cpuTime": 7.275903
+            },
+            {
+              "type": "renderer",
+              "id": 28332,
+              "cpuTime": 0.095799
+            },
+            {
+              "type": "renderer",
+              "id": 15348,
+              "cpuTime": 0.053596
+            },
+            {
+              "type": "renderer",
+              "id": 18036,
+              "cpuTime": 11.709417
+            },
+            {
+              "type": "renderer",
+              "id": 27156,
+              "cpuTime": 10.953845
+            },
+            {
+              "type": "GPU",
+              "id": 26592,
+              "cpuTime": 6.210234
+            },
+            {
+              "type": "network.mojom.NetworkService",
+              "id": 27248,
+              "cpuTime": 3.42516
+            },
+            {
+              "type": "storage.mojom.StorageService",
+              "id": 18472,
+              "cpuTime": 0.044218
+            },
+            {
+              "type": "audio.mojom.AudioService",
+              "id": 28076,
+              "cpuTime": 0.133708
+            }
+          ],
+          "pageMetrics": {
+            "Timestamp": 61754.276044,
+            "AudioHandlers": 0,
+            "AudioWorkletProcessors": 0,
+            "Documents": 6,
+            "Frames": 4,
+            "JSEventListeners": 5208,
+            "LayoutObjects": 3234,
+            "MediaKeySessions": 0,
+            "MediaKeys": 0,
+            "Nodes": 24498,
+            "Resources": 160,
+            "ContextLifecycleStateObservers": 109,
+            "V8PerContextDatas": 5,
+            "WorkerGlobalScopes": 0,
+            "UACSSResources": 0,
+            "RTCPeerConnections": 0,
+            "ResourceFetchers": 6,
+            "AdSubframes": 0,
+            "DetachedScriptStates": 2,
+            "ArrayBufferContents": 35,
+            "LayoutCount": 97,
+            "RecalcStyleCount": 192,
+            "LayoutDuration": 0.422031,
+            "RecalcStyleDuration": 0.194745,
+            "DevToolsCommandDuration": 0.097788,
+            "ScriptDuration": 4.71514,
+            "V8CompileDuration": 0.030467,
+            "TaskDuration": 7.584087,
+            "TaskOtherDuration": 2.123916,
+            "ThreadTime": 7.534317,
+            "ProcessTime": 10.95403,
+            "JSHeapUsedSize": 68003552,
+            "JSHeapTotalSize": 76636160,
+            "FirstMeaningfulPaint": 61704.671922,
+            "DomContentLoaded": 61704.597107,
+            "NavigationStart": 61699.67112
+          },
+          "background": {
+            "busy": false,
+            "results": 1,
+            "documentPending": true
+          },
+          "ui": {
+            "title": "NASA James Webb explained - YouTube",
+            "videoId": "6VqG3Jazrfs",
+            "status": "clean",
+            "visible": true,
+            "media": "analyzed",
+            "authorship": "unknown",
+            "scores": "[0.03337366144925124,0.0007129370468567774,0.00006359455903284141]",
+            "button": "Inconclusive",
+            "disabled": false,
+            "tooltip": "Visual model scores: 0.033, 0.001, 0.000. Image-model evidence from three preview frames; video authorship and audio remain unverified. Scores are not authorship probabilities.",
+            "busy": "false"
+          }
+        },
+        {
+          "name": "cooled-2",
+          "timeMs": 1797067102056,
+          "offscreenCount": 0,
+          "mediaWorkers": 0,
+          "nativeProcesses": [
+            {
+              "type": "browser",
+              "id": 28796,
+              "cpuTime": 7.669006
+            },
+            {
+              "type": "renderer",
+              "id": 28332,
+              "cpuTime": 0.09627
+            },
+            {
+              "type": "renderer",
+              "id": 15348,
+              "cpuTime": 0.054316
+            },
+            {
+              "type": "renderer",
+              "id": 18036,
+              "cpuTime": 11.783415
+            },
+            {
+              "type": "renderer",
+              "id": 27156,
+              "cpuTime": 11.309035
+            },
+            {
+              "type": "GPU",
+              "id": 26592,
+              "cpuTime": 6.282738
+            },
+            {
+              "type": "network.mojom.NetworkService",
+              "id": 27248,
+              "cpuTime": 3.779765
+            },
+            {
+              "type": "storage.mojom.StorageService",
+              "id": 18472,
+              "cpuTime": 0.04634
+            },
+            {
+              "type": "audio.mojom.AudioService",
+              "id": 28076,
+              "cpuTime": 0.135755
+            }
+          ],
+          "pageMetrics": {
+            "Timestamp": 61772.324183,
+            "AudioHandlers": 0,
+            "AudioWorkletProcessors": 0,
+            "Documents": 6,
+            "Frames": 4,
+            "JSEventListeners": 5208,
+            "LayoutObjects": 3239,
+            "MediaKeySessions": 0,
+            "MediaKeys": 0,
+            "Nodes": 24502,
+            "Resources": 160,
+            "ContextLifecycleStateObservers": 109,
+            "V8PerContextDatas": 5,
+            "WorkerGlobalScopes": 0,
+            "UACSSResources": 0,
+            "RTCPeerConnections": 0,
+            "ResourceFetchers": 6,
+            "AdSubframes": 0,
+            "DetachedScriptStates": 2,
+            "ArrayBufferContents": 51,
+            "LayoutCount": 99,
+            "RecalcStyleCount": 219,
+            "LayoutDuration": 0.422742,
+            "RecalcStyleDuration": 0.197146,
+            "DevToolsCommandDuration": 0.101391,
+            "ScriptDuration": 4.735359,
+            "V8CompileDuration": 0.030467,
+            "TaskDuration": 7.8299,
+            "TaskOtherDuration": 2.342795,
+            "ThreadTime": 7.83771,
+            "ProcessTime": 11.309201,
+            "JSHeapUsedSize": 69531440,
+            "JSHeapTotalSize": 80056320,
+            "FirstMeaningfulPaint": 61704.671922,
+            "DomContentLoaded": 61704.597107,
+            "NavigationStart": 61699.67112
+          },
+          "background": {
+            "busy": false,
+            "results": 1,
+            "documentPending": false
+          },
+          "ui": {
+            "title": "NASA James Webb explained - YouTube",
+            "videoId": "6VqG3Jazrfs",
+            "status": "clean",
+            "visible": true,
+            "media": "analyzed",
+            "authorship": "unknown",
+            "scores": "[0.03337366144925124,0.0007129370468567774,0.00006359455903284141]",
+            "button": "Inconclusive",
+            "disabled": false,
+            "tooltip": "Visual model scores: 0.033, 0.001, 0.000. Image-model evidence from three preview frames; video authorship and audio remain unverified. Scores are not authorship probabilities.",
+            "busy": "false"
+          }
+        },
+        {
+          "name": "after-scan-3",
+          "timeMs": 1797067107070,
+          "offscreenCount": 1,
+          "mediaWorkers": 0,
+          "nativeProcesses": [
+            {
+              "type": "browser",
+              "id": 28796,
+              "cpuTime": 8.193077
+            },
+            {
+              "type": "renderer",
+              "id": 17868,
+              "cpuTime": 0.054188
+            },
+            {
+              "type": "renderer",
+              "id": 28332,
+              "cpuTime": 0.09627
+            },
+            {
+              "type": "renderer",
+              "id": 18036,
+              "cpuTime": 17.112166
+            },
+            {
+              "type": "renderer",
+              "id": 27156,
+              "cpuTime": 11.451033
+            },
+            {
+              "type": "GPU",
+              "id": 26592,
+              "cpuTime": 6.304491
+            },
+            {
+              "type": "network.mojom.NetworkService",
+              "id": 27248,
+              "cpuTime": 3.985372
+            },
+            {
+              "type": "storage.mojom.StorageService",
+              "id": 18472,
+              "cpuTime": 0.046463
+            },
+            {
+              "type": "audio.mojom.AudioService",
+              "id": 28076,
+              "cpuTime": 0.135837
+            }
+          ],
+          "pageMetrics": {
+            "Timestamp": 61777.33844,
+            "AudioHandlers": 0,
+            "AudioWorkletProcessors": 0,
+            "Documents": 6,
+            "Frames": 4,
+            "JSEventListeners": 5208,
+            "LayoutObjects": 3246,
+            "MediaKeySessions": 0,
+            "MediaKeys": 0,
+            "Nodes": 24506,
+            "Resources": 160,
+            "ContextLifecycleStateObservers": 109,
+            "V8PerContextDatas": 5,
+            "WorkerGlobalScopes": 0,
+            "UACSSResources": 0,
+            "RTCPeerConnections": 0,
+            "ResourceFetchers": 6,
+            "AdSubframes": 0,
+            "DetachedScriptStates": 2,
+            "ArrayBufferContents": 51,
+            "LayoutCount": 101,
+            "RecalcStyleCount": 224,
+            "LayoutDuration": 0.423707,
+            "RecalcStyleDuration": 0.198075,
+            "DevToolsCommandDuration": 0.130465,
+            "ScriptDuration": 4.742113,
+            "V8CompileDuration": 0.030467,
+            "TaskDuration": 7.937051,
+            "TaskOtherDuration": 2.412224,
+            "ThreadTime": 7.962668,
+            "ProcessTime": 11.451259,
+            "JSHeapUsedSize": 72051720,
+            "JSHeapTotalSize": 80584704,
+            "FirstMeaningfulPaint": 61704.671922,
+            "DomContentLoaded": 61704.597107,
+            "NavigationStart": 61699.67112
+          },
+          "background": {
+            "busy": false,
+            "results": 1,
+            "documentPending": true
+          },
+          "ui": {
+            "title": "NASA James Webb explained - YouTube",
+            "videoId": "6VqG3Jazrfs",
+            "status": "clean",
+            "visible": true,
+            "media": "analyzed",
+            "authorship": "unknown",
+            "scores": "[0.03337366144925124,0.0007129370468567774,0.00006359455903284141]",
+            "button": "Inconclusive",
+            "disabled": false,
+            "tooltip": "Visual model scores: 0.033, 0.001, 0.000. Image-model evidence from three preview frames; video authorship and audio remain unverified. Scores are not authorship probabilities.",
+            "busy": "false"
+          }
+        },
+        {
+          "name": "cooled-3",
+          "timeMs": 1797067125101,
+          "offscreenCount": 0,
+          "mediaWorkers": 0,
+          "nativeProcesses": [
+            {
+              "type": "browser",
+              "id": 28796,
+              "cpuTime": 8.714317
+            },
+            {
+              "type": "renderer",
+              "id": 17868,
+              "cpuTime": 0.055514
+            },
+            {
+              "type": "renderer",
+              "id": 28332,
+              "cpuTime": 0.096408
+            },
+            {
+              "type": "renderer",
+              "id": 18036,
+              "cpuTime": 17.129476
+            },
+            {
+              "type": "renderer",
+              "id": 27156,
+              "cpuTime": 12.108157
+            },
+            {
+              "type": "GPU",
+              "id": 26592,
+              "cpuTime": 6.390072
+            },
+            {
+              "type": "network.mojom.NetworkService",
+              "id": 27248,
+              "cpuTime": 4.196944
+            },
+            {
+              "type": "storage.mojom.StorageService",
+              "id": 18472,
+              "cpuTime": 0.046879
+            },
+            {
+              "type": "audio.mojom.AudioService",
+              "id": 28076,
+              "cpuTime": 0.136212
+            }
+          ],
+          "pageMetrics": {
+            "Timestamp": 61795.36969,
+            "AudioHandlers": 0,
+            "AudioWorkletProcessors": 0,
+            "Documents": 6,
+            "Frames": 4,
+            "JSEventListeners": 5208,
+            "LayoutObjects": 3227,
+            "MediaKeySessions": 0,
+            "MediaKeys": 0,
+            "Nodes": 24494,
+            "Resources": 160,
+            "ContextLifecycleStateObservers": 109,
+            "V8PerContextDatas": 5,
+            "WorkerGlobalScopes": 0,
+            "UACSSResources": 0,
+            "RTCPeerConnections": 0,
+            "ResourceFetchers": 6,
+            "AdSubframes": 0,
+            "DetachedScriptStates": 2,
+            "ArrayBufferContents": 35,
+            "LayoutCount": 103,
+            "RecalcStyleCount": 252,
+            "LayoutDuration": 0.424295,
+            "RecalcStyleDuration": 0.200483,
+            "DevToolsCommandDuration": 0.133549,
+            "ScriptDuration": 4.767564,
+            "V8CompileDuration": 0.030467,
+            "TaskDuration": 8.250301,
+            "TaskOtherDuration": 2.693943,
+            "ThreadTime": 8.333957,
+            "ProcessTime": 12.108339,
+            "JSHeapUsedSize": 66386032,
+            "JSHeapTotalSize": 78196736,
+            "FirstMeaningfulPaint": 61704.671922,
+            "DomContentLoaded": 61704.597107,
+            "NavigationStart": 61699.67112
+          },
+          "background": {
+            "busy": false,
+            "results": 1,
+            "documentPending": false
+          },
+          "ui": {
+            "title": "NASA James Webb explained - YouTube",
+            "videoId": "6VqG3Jazrfs",
+            "status": "clean",
+            "visible": true,
+            "media": "analyzed",
+            "authorship": "unknown",
+            "scores": "[0.03337366144925124,0.0007129370468567774,0.00006359455903284141]",
+            "button": "Inconclusive",
+            "disabled": false,
+            "tooltip": "Visual model scores: 0.033, 0.001, 0.000. Image-model evidence from three preview frames; video authorship and audio remain unverified. Scores are not authorship probabilities.",
+            "busy": "false"
+          }
+        },
+        {
+          "name": "final-idle",
+          "timeMs": 1797067129119,
+          "offscreenCount": 0,
+          "mediaWorkers": 0,
+          "nativeProcesses": [
+            {
+              "type": "browser",
+              "id": 28796,
+              "cpuTime": 8.760383
+            },
+            {
+              "type": "renderer",
+              "id": 17868,
+              "cpuTime": 0.055514
+            },
+            {
+              "type": "renderer",
+              "id": 28332,
+              "cpuTime": 0.096408
+            },
+            {
+              "type": "renderer",
+              "id": 18036,
+              "cpuTime": 17.130223
+            },
+            {
+              "type": "renderer",
+              "id": 27156,
+              "cpuTime": 12.147607
+            },
+            {
+              "type": "GPU",
+              "id": 26592,
+              "cpuTime": 6.390552
+            },
+            {
+              "type": "network.mojom.NetworkService",
+              "id": 27248,
+              "cpuTime": 4.205235
+            },
+            {
+              "type": "storage.mojom.StorageService",
+              "id": 18472,
+              "cpuTime": 0.047003
+            },
+            {
+              "type": "audio.mojom.AudioService",
+              "id": 28076,
+              "cpuTime": 0.136269
+            }
+          ],
+          "pageMetrics": {
+            "Timestamp": 61799.386955,
+            "AudioHandlers": 0,
+            "AudioWorkletProcessors": 0,
+            "Documents": 6,
+            "Frames": 4,
+            "JSEventListeners": 5208,
+            "LayoutObjects": 3227,
+            "MediaKeySessions": 0,
+            "MediaKeys": 0,
+            "Nodes": 24494,
+            "Resources": 160,
+            "ContextLifecycleStateObservers": 109,
+            "V8PerContextDatas": 5,
+            "WorkerGlobalScopes": 0,
+            "UACSSResources": 0,
+            "RTCPeerConnections": 0,
+            "ResourceFetchers": 6,
+            "AdSubframes": 0,
+            "DetachedScriptStates": 2,
+            "ArrayBufferContents": 35,
+            "LayoutCount": 103,
+            "RecalcStyleCount": 252,
+            "LayoutDuration": 0.424295,
+            "RecalcStyleDuration": 0.200483,
+            "DevToolsCommandDuration": 0.134176,
+            "ScriptDuration": 4.771269,
+            "V8CompileDuration": 0.030467,
+            "TaskDuration": 8.274307,
+            "TaskOtherDuration": 2.713617,
+            "ThreadTime": 8.372232,
+            "ProcessTime": 12.147868,
+            "JSHeapUsedSize": 66429344,
+            "JSHeapTotalSize": 78196736,
+            "FirstMeaningfulPaint": 61704.671922,
+            "DomContentLoaded": 61704.597107,
+            "NavigationStart": 61699.67112
+          },
+          "background": {
+            "busy": false,
+            "results": 1,
+            "documentPending": false
+          },
+          "ui": {
+            "title": "NASA James Webb explained - YouTube",
+            "videoId": "6VqG3Jazrfs",
+            "status": "clean",
+            "visible": true,
+            "media": "analyzed",
+            "authorship": "unknown",
+            "scores": "[0.03337366144925124,0.0007129370468567774,0.00006359455903284141]",
+            "button": "Inconclusive",
+            "disabled": false,
+            "tooltip": "Visual model scores: 0.033, 0.001, 0.000. Image-model evidence from three preview frames; video authorship and audio remain unverified. Scores are not authorship probabilities.",
+            "busy": "false"
+          }
+        }
+      ],
+      "browserPath": "C:/Program Files/BraveSoftware/Brave-Browser/Application/brave.exe",
+      "node": "v24.20.0",
+      "cpu": "Intel(R) Core(TM) 3 100U",
+      "logicalCores": 8,
+      "samplesFile": "C:\\Users\\Pranav\\AppData\\Local\\Temp\\opencode\\noslop-cleanup-live-button-20261212-r2.samples.jsonl",
+      "scope": "Native extension in a fresh Chromium profile on real YouTube; no request interception. Invocation is recorded separately. Whole task-browser tree sampled every 200 ms; RSS sums may double-count shared pages, private bytes are Windows process commit. CPU includes page/browser/renderers/GPU-process work and excludes test runner/sampler. Not isolated model CPU or accuracy qualification. GPU VRAM and power/temperature not measured.",
+      "invocation": "Actual card click handler",
+      "testControls": "One live NASA search; existing metadata is cached before measurement. Delete only the selected in-memory media result between three noncached scans, retaining HTTP/model caches and offscreen reuse. Repeat clicks do not delete cached results. No playback/seek/autoplay overrides.",
+      "browser": {
+        "protocolVersion": "1.3",
+        "product": "Chrome/159.0.8154.59",
+        "revision": "@c144fb58e523f3bc40fc4c79ab9b306fc041606",
+        "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36",
+        "jsVersion": "15.9.128.52"
+      },
+      "feed": {
+        "title": "NASA James Webb explained - YouTube",
+        "cards": 1,
+        "challenge": false
+      },
+      "candidateMetadata": [
+        {
+          "videoId": "6VqG3Jazrfs",
+          "title": "An Introduction to the James Webb Space Telescope Mission",
+          "storyboard": {
+            "width": 160,
+            "height": 90,
+            "count": 113
+          }
+        }
+      ],
+      "videoId": "6VqG3Jazrfs",
+      "videoTitle": "An Introduction to the James Webb Space Telescope Mission",
+      "samplerExit": {
+        "code": 0,
+        "signal": null,
+        "stderr": ""
+      }
+    },
+    "scanSummary": [
+      {
+        "index": 1,
+        "requestWallMs": 10848,
+        "inferenceMs": 4277.30000000447,
+        "cacheClickMs": 23,
+        "previewPayloadBytesRead": 88204,
+        "extraPeakRssBytes": 229216256.0,
+        "extraPeakPrivateBytes": 179949568.0,
+        "cooledRssBytes": 1007925248.0,
+        "cooledPrivateBytes": 618878976.0,
+        "sampledBrowserCpuSeconds": 10.390625,
+        "sampledMeanMachineCpuPercent": 11.937409469502644
+      },
+      {
+        "index": 2,
+        "requestWallMs": 4128,
+        "inferenceMs": 3540.39999999851,
+        "cacheClickMs": 19,
+        "previewPayloadBytesRead": 88204,
+        "extraPeakRssBytes": 156055552.0,
+        "extraPeakPrivateBytes": 179394560.0,
+        "cooledRssBytes": 980623360.0,
+        "cooledPrivateBytes": 586084352.0,
+        "sampledBrowserCpuSeconds": 4.671875,
+        "sampledMeanMachineCpuPercent": 14.154962636993792
+      },
+      {
+        "index": 3,
+        "requestWallMs": 5000,
+        "inferenceMs": 4481.80000000447,
+        "cacheClickMs": 8,
+        "previewPayloadBytesRead": 88204,
+        "extraPeakRssBytes": 149594112.0,
+        "extraPeakPrivateBytes": 168669184.0,
+        "cooledRssBytes": 965197824.0,
+        "cooledPrivateBytes": 572123136.0,
+        "sampledBrowserCpuSeconds": 5.890625,
+        "sampledMeanMachineCpuPercent": 14.552505860930056
+      }
+    ],
+    "phaseSummary": {
+      "startup": {
+        "sampleCount": 3,
+        "sampleWindowSeconds": 0.445435302734375,
+        "cpuSeconds": 1.4375,
+        "meanMachineCpuPercent": 40.339752798433324,
+        "rssMedianBytes": 333398016,
+        "rssPeakBytes": 458391552,
+        "privateMedianBytes": 159903744,
+        "privatePeakBytes": 232964096,
+        "hostCpuMedianPercent": 92.9,
+        "hostAvailableMemoryMinBytes": 3880046592
+      },
+      "page-load": {
+        "sampleCount": 77,
+        "sampleWindowSeconds": 17.335323974609373,
+        "cpuSeconds": 20.09375,
+        "meanMachineCpuPercent": 14.489021109030631,
+        "rssMedianBytes": 1009348608,
+        "rssPeakBytes": 1077317632,
+        "privateMedianBytes": 670261248,
+        "privatePeakBytes": 726831104,
+        "hostCpuMedianPercent": 66.9,
+        "hostAvailableMemoryMinBytes": 3143884800
+      },
+      "baseline": {
+        "sampleCount": 19,
+        "sampleWindowSeconds": 4.1392109375,
+        "cpuSeconds": 1.34375,
+        "meanMachineCpuPercent": 4.057989615321459,
+        "rssMedianBytes": 1050779648,
+        "rssPeakBytes": 1054937088,
+        "privateMedianBytes": 696672256,
+        "privatePeakBytes": 700751872,
+        "hostCpuMedianPercent": 21.6,
+        "hostAvailableMemoryMinBytes": 3528728576
+      },
+      "scan-1": {
+        "sampleCount": 50,
+        "sampleWindowSeconds": 10.880318115234376,
+        "cpuSeconds": 10.390625,
+        "meanMachineCpuPercent": 11.937409469502644,
+        "rssMedianBytes": 1192912896.0,
+        "rssPeakBytes": 1281400832,
+        "privateMedianBytes": 833163264.0,
+        "privatePeakBytes": 878710784,
+        "hostCpuMedianPercent": 31.5,
+        "hostAvailableMemoryMinBytes": 3399426048
+      },
+      "cooldown-1": {
+        "sampleCount": 82,
+        "sampleWindowSeconds": 17.929215576171874,
+        "cpuSeconds": 2.75,
+        "meanMachineCpuPercent": 1.9172617928519278,
+        "rssMedianBytes": 1003728896.0,
+        "rssPeakBytes": 1025380352,
+        "privateMedianBytes": 615342080.0,
+        "privatePeakBytes": 637812736,
+        "hostCpuMedianPercent": 42.55,
+        "hostAvailableMemoryMinBytes": 3826696192
+      },
+      "scan-2": {
+        "sampleCount": 19,
+        "sampleWindowSeconds": 4.125651123046875,
+        "cpuSeconds": 4.671875,
+        "meanMachineCpuPercent": 14.154962636993792,
+        "rssMedianBytes": 1156046848,
+        "rssPeakBytes": 1163980800,
+        "privateMedianBytes": 783679488,
+        "privatePeakBytes": 798273536,
+        "hostCpuMedianPercent": 32.5,
+        "hostAvailableMemoryMinBytes": 3832156160
+      },
+      "cache-2": {
+        "sampleCount": 1,
+        "sampleWindowSeconds": 0.22899365234375,
+        "cpuSeconds": 0.234375,
+        "meanMachineCpuPercent": 12.793749826751306,
+        "rssMedianBytes": 1039024128,
+        "rssPeakBytes": 1039024128,
+        "privateMedianBytes": 649965568,
+        "privatePeakBytes": 649965568,
+        "hostCpuMedianPercent": 43.7,
+        "hostAvailableMemoryMinBytes": 3960573952
+      },
+      "cooldown-2": {
+        "sampleCount": 82,
+        "sampleWindowSeconds": 17.835385009765623,
+        "cpuSeconds": 1.3125,
+        "meanMachineCpuPercent": 0.9198708068828841,
+        "rssMedianBytes": 1014755328.0,
+        "rssPeakBytes": 1041465344,
+        "privateMedianBytes": 624519168.0,
+        "privatePeakBytes": 652468224,
+        "hostCpuMedianPercent": 24.8,
+        "hostAvailableMemoryMinBytes": 3855859712
+      },
+      "scan-3": {
+        "sampleCount": 23,
+        "sampleWindowSeconds": 5.059802978515625,
+        "cpuSeconds": 5.890625,
+        "meanMachineCpuPercent": 14.552505860930056,
+        "rssMedianBytes": 1120903168,
+        "rssPeakBytes": 1130217472,
+        "privateMedianBytes": 743817216,
+        "privatePeakBytes": 754753536,
+        "hostCpuMedianPercent": 61.6,
+        "hostAvailableMemoryMinBytes": 3930189824
+      },
+      "cooldown-3": {
+        "sampleCount": 83,
+        "sampleWindowSeconds": 18.17705517578125,
+        "cpuSeconds": 1.671875,
+        "meanMachineCpuPercent": 1.1497152480366934,
+        "rssMedianBytes": 985313280,
+        "rssPeakBytes": 1003913216,
+        "privateMedianBytes": 594063360,
+        "privatePeakBytes": 603844608,
+        "hostCpuMedianPercent": 37.1,
+        "hostAvailableMemoryMinBytes": 3494477824
+      },
+      "final-idle": {
+        "sampleCount": 18,
+        "sampleWindowSeconds": 3.928114013671875,
+        "cpuSeconds": 0.109375,
+        "meanMachineCpuPercent": 0.34805188832133643,
+        "rssMedianBytes": 965881856.0,
+        "rssPeakBytes": 983818240,
+        "privateMedianBytes": 571301888.0,
+        "privatePeakBytes": 579776512,
+        "hostCpuMedianPercent": 19.9,
+        "hostAvailableMemoryMinBytes": 4103012352
+      },
+      "shutdown": {
+        "sampleCount": 1,
+        "sampleWindowSeconds": 0.221075439453125,
+        "cpuSeconds": 0.125,
+        "meanMachineCpuPercent": 7.067723144032467,
+        "rssMedianBytes": 226013184,
+        "rssPeakBytes": 226013184,
+        "privateMedianBytes": 103321600,
+        "privatePeakBytes": 103321600,
+        "hostCpuMedianPercent": 72.2,
+        "hostAvailableMemoryMinBytes": 4546932736
+      }
+    },
+    "sampling": {
+      "sampleCount": 458,
+      "durationSeconds": 100.30558129882813,
+      "medianIntervalMs": 218.127197265625,
+      "maximumIntervalMs": 274.8916015625,
+      "rawSamplesPath": "C:\\Users\\Pranav\\AppData\\Local\\Temp\\opencode\\noslop-cleanup-live-button-20261212-r2.samples.jsonl",
+      "rawSamplesSha256": "eb55bd3eceb1e357251329c838351eb5db2d232c3d64d193b5cd1500996570b6",
+      "scope": "Whole task-browser tree; RSS may double-count shared pages. Private bytes are Windows commit. CPU windows use preceding sample to final phase sample; process exit CPU can be missed. Extra peaks compare with preceding phase last2s median. Cooling is cooldown last2s median."
+    }
+  },
+  "package": {
+    "file": "dist/noslop-v5.2.0-chrome-web-store.zip",
+    "bytes": 20937218,
+    "baselineBytes": 20939978,
+    "sha256": "39402f440c355a7c580c2660fded360057e97bc57ead2cd34a07902b03ee58d5",
+    "runtimeFileCount": 31,
+    "everyPackagedByteMatchesSource": true,
+    "stagingRemaining": false
+  },
+  "storeImages": [
+    {
+      "file": "store_assets/promo-large-920x680.png",
+      "bytes": 39809,
+      "width": 920,
+      "height": 680,
+      "sha256": "ab4a0262300ebf15550bc27e2f49b79129318411328672a99ebe5c4ea41ff5fe"
+    },
+    {
+      "file": "store_assets/promo-small-440x280.png",
+      "bytes": 13935,
+      "width": 440,
+      "height": 280,
+      "sha256": "34be733a710b7e04cf3385054a1d57cbde25059f033c18bf85c04613bc497f00"
+    },
+    {
+      "file": "store_assets/screenshot-1-1280x800.png",
+      "bytes": 31800,
+      "width": 1280,
+      "height": 800,
+      "sha256": "80043da0185500c048fd30653d042099df84db8a967d792539bcbed75d3a223b"
+    },
+    {
+      "file": "store_assets/screenshot-2-1280x800.png",
+      "bytes": 52385,
+      "width": 1280,
+      "height": 800,
+      "sha256": "d2d55801aeb708adf4b7ec5157f9f24b4c318c67e2d0e001cc8218d5cb39046d"
+    }
+  ],
+  "checks": {
+    "nodeRegressionScripts": 13,
+    "historicalAndWorkingSnapshotParity": "1200 filtering decisions and4096 metadata cases per comparison; exact features and rounded evidence preserved",
+    "syntax": "37 JS and4 Python files parsed before removing unused inspect-video.js; changed harness syntax checked separately at final gate",
+    "iconBytes": "all3 sizes match baseline and installed assets exactly",
+    "domAndNativePopup": "pass, including settled/in-flight menu replacement,20event/1scan assertion,pause/resume,keyboard lists,persistence and names",
+    "rendered": "390/1440 CSS pixels,DPR1,enabled/paused/personal-lists;375px popup,no horizontal overflow. Screenshots inspected.",
+    "liveButton": "3analyses and3cache clicks; visible cards,unknown authorship,workers terminated and offscreen closed at each18s checkpoint",
+    "packageMissingRuntime": "isolated fixture failed with ENOENT and cleaned staging",
+    "browserCleanup": "single real workload and full native regression rerun passed graceful shutdown/profile removal"
+  },
+  "cleanup": {
+    "remainingOwnedProcesses": [],
+    "remainingCurrentTaskProfiles": [],
+    "fourStoppedTaskProfilesRemoved": true,
+    "olderSessionProfilesPreserved": true
+  },
+  "designReview": {
+    "provider": "Eidova get-design-workflow",
+    "scope": "bounded cleanup, existing dark design preserved",
+    "callerRenderedAndInteractionChecks": "passed",
+    "independentVisualApproval": false,
+    "toolStatus": "caller-reports-complete after adding explicit artifact references; no stale/failed evidence, gaps or unresolved/blocking findings. This is caller-supplied evidence, not independent visual approval."
+  },
+  "prePushFollowUp": {
+    "recordedAt": "2026-12-12T15:13:06+05:30",
+    "problem": "On a fresh Windows machine without OpenCode's temporary folder, setup-media.js failed with ENOENT before downloading assets.",
+    "fix": "Create the selected temporary parent recursively before making the installer staging directory.",
+    "check": "An isolated before/after VM reproduced ENOENT, then verified parent creation, reaching the mocked download boundary and staging cleanup after failure; no network requests were sent.",
+    "sourceAccounting": "The current candidate metrics and setup-media.js fingerprint include the extra line and 47 bytes. Before this shipping fix the measured candidate had 6829 lines and 328042 bytes; runtime, benchmark workloads and packaged bytes are unchanged.",
+    "prePushChecks": "All 13 Node regressions, aggressive fixtures, frozen-source parity, syntax/source/package fingerprints and native Chromium checks passed before this installer-only fix; its affected missing-parent path was then checked independently."
+  },
+  "limits": [
+    "50% source reduction stretch target not met. Report actual physical-line and byte reductions including task-added helpers/tests; no minification/moved-code credit.",
+    "40x reduction in full-scan count and roughly24x raw renderer burst speedup apply to the defined repeated-event fixture, not all filtering work or model inference.",
+    "Short browser and CPU windows vary with host load; no stable long-session memory/idle or classification accuracy claim.",
+    "One real NASA preview video,recomputed3times with only its in-memory result cleared;metadata/HTTP caches retained.First scan not guaranteed cold download. Payload bytes do not measure wire traffic.",
+    "At measurement time, no new dependencies or heavy detector/GPU experiments, personal browser/profile changes, commits, pushes, publication or deployment had occurred.",
+    "Original raw process samples remain outside the repo at the recorded path with hash to avoid duplicating diagnostics in the maintained codebase."
+  ]
+}
