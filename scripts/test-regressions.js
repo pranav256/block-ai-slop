@@ -1,5 +1,5 @@
-const community = require('./engine-test-context')(['communityEngine']).window.NoSlopCommunity;
-community.init(['@MyChannel'], [], ['@HumanChannel']);
+const community = require('./engine-test-context')(['textNormalization', 'communityEngine']).window.NoSlopCommunity;
+community.init(['@MyChannel'], [], [], ['@HumanChannel']);
 
 if (!community.isChannelBlocked('MyChannel').blocked) {
   throw new Error('User block override failed');

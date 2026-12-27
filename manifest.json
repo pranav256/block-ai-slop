@@ -1,14 +1,17 @@
 {
   "manifest_version": 3,
-  "name": "NoSlop - AI Video Blocker for YouTube",
-  "version": "5.2.0",
-  "description": "Filter generated-content signals on YouTube locally, with optional video-frame inspection and personal channel rules.",
+  "name": "NoSlop - AI Video and Article Filter",
+  "version": "5.2.1",
+  "description": "Filter YouTube videos and, on sites you choose, hide likely AI-written articles and posts. Analysis runs in your browser.",
   "permissions": [
     "storage",
     "unlimitedStorage",
     "alarms",
-    "offscreen"
+    "offscreen",
+    "activeTab",
+    "scripting"
   ],
+  "optional_host_permissions": ["http://*/*", "https://*/*"],
   "host_permissions": [
     "*://*.youtube.com/*",
     "*://*.ytimg.com/*"

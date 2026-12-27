@@ -5,7 +5,7 @@ const vm = require('node:vm');
 const path = require('node:path');
 const { execFileSync } = require('node:child_process');
 
-const baseline = process.argv[2] || 'e64ba515660d48be86c587352ba1fe44844d32db';
+const baseline = process.argv[2] || 'f8a41ebe37f295d27aabdb10dc3d5f729d08bcfa';
 const baselineDirectory = fs.existsSync(path.join(baseline, 'manifest.json'));
 function source(file, original) {
   if (original && !baselineDirectory) return execFileSync('git', ['show', `${baseline}:${file}`], { encoding: 'utf8' });
@@ -39,15 +39,15 @@ for (let i = 0; i < 400; i++) {
   assert.ok(Math.abs(a.score - b.score) < 1e-12, 'Preserve model scores');
   assert.equal(JSON.stringify(b.evidence), JSON.stringify(a.evidence));
   for (const sensitivityThreshold of [0.35, 0.50, 0.65]) {
-    assert.equal(current.NoSlopScoring.calculate(meta, { sensitivityThreshold }).isBlocked,
-      old.NoSlopScoring.calculate(meta, { sensitivityThreshold }).isBlocked);
+    assert.equal(current.NoSlopScoring.calculateScore(meta, { sensitivityThreshold }).isBlocked,
+      old.NoSlopScoring.calculateScore(meta, { sensitivityThreshold }).isBlocked);
     checked++;
   }
 }
 function metadataExtractor(original) {
   const noop = () => {};
   const sandbox = vm.createContext({ window: { addEventListener: noop }, console,
-    chrome: { runtime: { onMessage: { addListener: noop } }, storage: { onChanged: { addListener: noop } } },
+    chrome: { runtime: { getManifest: () => ({ permissions: ['offscreen'] }), onMessage: { addListener: noop } }, storage: { onChanged: { addListener: noop } } },
     document: { body: null, addEventListener: noop }, IntersectionObserver: class {}, MutationObserver: class {},
     setTimeout: noop, clearTimeout: noop });
   const content = source('content/content.js', original);

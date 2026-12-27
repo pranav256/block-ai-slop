@@ -1,25 +1,32 @@
+const assert = require('node:assert/strict');
 const fs = require('fs');
 const vm = require('vm');
 
 const noopEvent = { addListener: () => {} };
-let messageHandler;
+let messageHandler, permissionRemoved;
 const chrome = {
+  permissions: { onRemoved: { addListener: handler => { permissionRemoved = handler; } } },
   storage: {
     local: { get: async () => ({}), set: async () => {} },
     sync: { get: (_, callback) => callback({}), set: async () => {} }
   },
   runtime: {
+    getManifest: () => ({ permissions: ['offscreen'] }),
+    getURL: path => 'chrome-extension://noslop/' + path,
     onInstalled: noopEvent,
     onStartup: noopEvent,
     onMessage: { addListener: handler => { messageHandler = handler; } }
   },
   alarms: { create: async () => {}, onAlarm: noopEvent },
-  tabs: { onUpdated: noopEvent, onRemoved: noopEvent, sendMessage: () => {} },
+  tabs: {},
   action: { setBadgeBackgroundColor: () => {}, setBadgeText: () => {} }
 };
 
 const sandbox = { chrome, console, fetch: async () => ({ ok: false }), AbortController, TextDecoder, URL, setTimeout, clearTimeout };
 vm.createContext(sandbox);
+sandbox.importScripts = (...files) => {
+  for (const file of files) vm.runInContext(fs.readFileSync('background/' + file, 'utf8'), sandbox);
+};
 vm.runInContext(fs.readFileSync('background/background.js', 'utf8'), sandbox);
 
 const valid = sandbox.validateBlocklist({
@@ -72,10 +79,70 @@ if (countResponse?.currentTabCount !== 0) {
 console.log('Background blocklist validation checks passed.');
 
 (async () => {
+  const storage = { remoteChannels: ['@Test', 'Rainy day'], remoteVideos: ['abcdefghijk'], communityVersion: '2.1.0' };
+  const writes = [];
+  chrome.storage.local.get = async () => storage;
+  chrome.storage.local.set = async patch => { writes.push(patch); Object.assign(storage, patch); };
+  await sandbox.ensureLocalTrainingData();
+  assert.equal(storage.communityCount, 2);
+  assert.equal(storage.remoteVideos[0], 'abcdefghijk');
+  sandbox.NoSlopCommunity.init([], JSON.parse(JSON.stringify(storage.remoteChannels)));
+  assert.ok(sandbox.NoSlopCommunity.isChannelBlocked('', '/@test').blocked);
+  assert.ok(sandbox.NoSlopCommunity.isChannelBlocked('Rainy day').blocked);
+  sandbox.fetch = async () => ({ ok: true, json: async () => valid });
+  assert.ok((await sandbox.syncTrainingData()).success);
+  assert.ok((await sandbox.syncTrainingData()).success);
+  assert.equal(writes.length, 2, 'Unchanged revisions must not rebuild the list');
+  assert.equal(storage.communityVersion, '2.1.0');
+  const match = 'https://books.example.org/*';
+  const sender = { url: chrome.runtime.getURL('popup/popup.html') };
+  let registered, injected, stopped, granted = false;
+  chrome.permissions.request = async ({ origins }) => {
+    assert.equal(origins.join(), match);
+    return granted;
+  };
+  chrome.permissions.remove = async () => { granted = false; return true; };
+  chrome.scripting = {
+    getRegisteredContentScripts: async () => registered ? [registered] : [],
+    registerContentScripts: async ([script]) => { registered = script; },
+    unregisterContentScripts: async () => { registered = null; },
+    executeScript: async options => { injected = options; }
+  };
+  chrome.tabs.query = async filter => !filter.url || filter.url === match ? [{ id: 42 }] : [];
+  chrome.tabs.sendMessage = async (id, message) => { stopped = message; };
+  const setSite = enabled => new Promise(resolve => messageHandler({ action: 'setArticleSite', enabled, match }, sender, resolve));
+  assert.equal(messageHandler({ action: 'setArticleSite', match, enabled: true }, { url: match }, () => {}), undefined);
+  assert.equal(await sandbox.setArticleSite('https://*/*', true), undefined);
+  assert.equal((await setSite(true)).denied, true);
+  assert.equal(registered, undefined);
+  granted = true;
+  assert.ok((await setSite(true)).ok);
+  assert.equal(registered.matches.join(), match);
+  assert.equal(injected.target.tabId, 42);
+  assert.deepEqual(registered.js, injected.files);
+  assert.ok((await setSite(false)).ok);
+  assert.ok(!registered && !granted && stopped.match === match);
+  granted = true;
+  await setSite(true);
+  stopped = null;
+  await permissionRemoved({ origins: [match] });
+  assert.ok(!registered && stopped.action === 'stopArticles');
+  console.log('Article host authorization, refusal, injection, removal and revocation passed.');
+
   const id = 'abcdefghijk';
-  const details = { videoId: id, title: 'A title with } braces; "quotes" and \\slashes', author: 'A creator', channelId: 'UCabcdefghijklmnopqrstuv', shortDescription: 'Generated with Kling. A string with { braces } and ; semicolons.' };
+  const details = { videoId: id, title: 'A title ☕ with } braces; "quotes" and \\slashes', author: 'A creator', channelId: 'UCabcdefghijklmnopqrstuv', shortDescription: 'Generated with Kling. A string with { braces } and ; semicolons.' };
   const html = `<script>var ytInitialPlayerResponse = ${JSON.stringify({ playabilityStatus: { status: 'OK' }, videoDetails: details })}; otherCode();</script>`;
   assertMetadata(sandbox.parseVideoMetadata(html, id), details);
+  for (const doc of [html, html.replace('var ytInitialPlayerResponse', 'window["ytInitialPlayerResponse"]' + ' '.repeat(50))]) {
+    for (let width = 1; width <= 64; width++) {
+      const state = {};
+      let parsed;
+      for (let i = 0; i < doc.length && !state.done; i += width) {
+        parsed = sandbox.parseVideoMetadata(doc.slice(i, i + width), id, state);
+      }
+      assertMetadata(parsed, details);
+    }
+  }
   if (sandbox.parseVideoMetadata(html, 'other_video') !== null) throw new Error('Wrong video metadata was accepted');
   if (sandbox.parseVideoMetadata(html.replace('"OK"', '"LOGIN_REQUIRED"'), id) !== null) throw new Error('Restricted video must fail open');
   if (sandbox.parseVideoMetadata('ytInitialPlayerResponse = {broken}', id) !== null) throw new Error('Malformed JSON was accepted');
@@ -95,7 +162,12 @@ console.log('Background blocklist validation checks passed.');
   sandbox.fetch = async (url, options) => {
     requests++;
     if (options.credentials !== 'omit') throw new Error('Metadata must not include account cookies');
-    return new Response(html);
+    return new Response(new ReadableStream({
+      start(controller) {
+        for (const byte of new TextEncoder().encode(html)) controller.enqueue(Uint8Array.of(byte));
+        controller.close();
+      }
+    }));
   };
   const [first, second] = await Promise.all([sandbox.getVideoMetadata(id), sandbox.getVideoMetadata(id)]);
   assertMetadata(first, details);

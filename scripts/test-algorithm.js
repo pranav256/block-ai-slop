@@ -54,7 +54,7 @@ model.predict = predict;
 // Run the actual content-script functions without starting observers or storage hydration.
 const noop = () => {};
 Object.assign(sandbox, {
-  chrome: { runtime: { onMessage: { addListener: noop } }, storage: { onChanged: { addListener: noop } } },
+  chrome: { runtime: { getManifest: () => ({ permissions: ['offscreen'] }), onMessage: { addListener: noop } }, storage: { onChanged: { addListener: noop } } },
   document: { body: null, addEventListener: noop },
   IntersectionObserver: class { observe() {} unobserve() {} },
   MutationObserver: class { observe() {} },

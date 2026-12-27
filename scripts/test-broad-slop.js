@@ -156,7 +156,7 @@ for (const tc of TEST_CASES) {
       score = 1.0;
       reason = commCheck.source;
     } else {
-      const res = window.NoSlopScoring.calculate(tc.meta, {
+      const res = window.NoSlopScoring.calculateScore(tc.meta, {
         sensitivityThreshold: 0.50,
         whitelistVerified: true,
         blockSyntheticDisclosures: true

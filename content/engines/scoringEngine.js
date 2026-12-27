@@ -85,9 +85,7 @@
     return signals;
   }
 
-  function calculateSlopScore(meta = {}, compiledKeywordsOrOptions = [], maybeOptions = {}) {
-    const options = Array.isArray(compiledKeywordsOrOptions) ? maybeOptions : compiledKeywordsOrOptions || {};
-    const keywords = Array.isArray(compiledKeywordsOrOptions) ? compiledKeywordsOrOptions : options.compiledKeywords || [];
+  function calculateSlopScore(meta = {}, options = {}) {
     const threshold = Number.isFinite(options.sensitivityThreshold) ? options.sensitivityThreshold : 0.50;
     if (options.blockSyntheticDisclosures !== false && meta.hasAiInfoButton) {
       return { score: 1, isBlocked: true, authorship: 'disclosed-synthetic', reasons: ['YouTube synthetic-media disclosure'], evidence: { source: 'youtube-dom', kind: 'platform-disclosure' } };
@@ -101,17 +99,6 @@
     if (disclosure) {
       signals.push({ score: disclosure.score, reason: 'Synthetic-media production disclosure', family: 'provenance' });
       evidence.disclosure = disclosure.match;
-    }
-    if (options.blockKeywords !== false) {
-      for (const rule of keywords) {
-        if (!rule || typeof rule.test !== 'function') continue;
-        rule.lastIndex = 0;
-        if (rule.test(text)) {
-          signals.push({ score: 0.95, reason: 'User keyword rule', family: 'personal' });
-          evidence.keywordRule = rule.source;
-          break;
-        }
-      }
     }
     // Verification is an identity signal; explicit production disclosures still win.
     if (!signals.length && options.whitelistVerified !== false && meta.isVerified) {
@@ -147,9 +134,5 @@
       evidence: { ...evidence, kind: disclosure ? 'production-disclosure' : 'filter-policy', families: Object.fromEntries(families) } };
   }
 
-  window.NoSlopScoring = {
-    calculate: calculateSlopScore,
-    calculateScore: calculateSlopScore,
-    isDisclosureText: text => Boolean(disclosureSignal(normalize(text), false))
-  };
+  window.NoSlopScoring = { calculateScore: calculateSlopScore };
 })();

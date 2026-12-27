@@ -26,10 +26,7 @@
     return result >>> 0;
   }
 
-  function normalize(value) {
-    if (window.NoSlopText?.compactText) return window.NoSlopText.compactText(value);
-    return String(value || '').normalize('NFKC').toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').replace(/\s+/g, ' ').trim();
-  }
+  const normalize = window.NoSlopText.compactText;
 
   function featuresFor(normalized) {
     const text = ` ${normalized} `;
@@ -212,7 +209,7 @@
   }
 
   window.NoSlopSemantic = {
-    initialize, initializeDefaults, learnExamples, setExamples, train, predict, vectorize, normalize,
+    initialize, initializeDefaults, learnExamples, setExamples, train, predict, vectorize,
     getModelStats: () => ({ positiveCount, negativeCount, dimensions: DIMENSIONS, feedbackCount: feedback.size, prototypes: positive.length + negative.length })
   };
 })();

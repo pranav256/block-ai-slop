@@ -1,6 +1,16 @@
 ﻿# NoSlop Algorithm and Validation Notes
 
-Last updated: December 12, 2026. Runtime version: 5.2.0.
+Updated December 27, 2026 for version 5.2.1.
+
+## Version 5.2.1 measurements
+
+The baseline was the local 5.2.0 tree with the same article weights, before this cleanup. The full ZIP went from 20,953,721 to 20,940,474 bytes. Lite is 59,281 bytes because it omits the preview model and runtime and gets the community list at first sync. The two downloads have different capabilities.
+
+In Brave on Windows, both versions made the same decisions on all 15,949 held-out texts. Median time to classify 1,000 fixed texts fell from 73.5 to 50.0 ms across 11 runs per build. A separate 500-post DOM fixture with mocked messaging hid the same 167 posts and sent one count update instead of 168. Across five measured runs per build, the median wait for all notices fell from 142.4 to 47.7 ms. That includes the change in batching delay from 100 to 16 ms. Median renderer script time fell from 31.8 to 18.6 ms.
+
+In a separate extension page, reading the list from browser storage, initializing the channel index and checking a known handle took a median of 102.4 ms before and 6.7 ms after across 11 passes. The new measurement excludes the one-time index build when community data changes. The popup's storage read fell from 16.3 to 0.27 ms. These numbers measure individual operations on one machine.
+
+The worker now scans incoming YouTube player JSON once. In a Node fixture with a synthetic 900,202-byte response, the median parsing time over five runs fell from 44.16 to 2.13 ms for 16 KiB chunks and from 699.55 to 2.43 ms for 1 KiB chunks. Network and page rendering time are outside this test.
 
 ## Version 5.2 measurements and media inspection
 

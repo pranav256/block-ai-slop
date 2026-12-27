@@ -2,17 +2,15 @@ const fs = require('fs');
 const path = require('path');
 
 async function buildCommunityBlocklist() {
-  console.log('1. Fetching AiSList...');
-  const res1 = await fetch('https://raw.githubusercontent.com/Override92/AiSList/main/AiSList/aislist_blocklist.txt');
-  const txt1 = await res1.text();
-
-  console.log('2. Fetching Cevval AI Music Blocklist...');
-  const res2 = await fetch('https://raw.githubusercontent.com/cevvalkoala/CevvalYoutubeAIBlocklist/main/CevvalYoutubeAIblocklist.txt');
-  const txt2 = await res2.text();
-
-  console.log('3. Fetching DeSlop Blocklist...');
-  const res3 = await fetch('https://raw.githubusercontent.com/NikoboiNFTB/DeSlop/main/block/list.txt');
-  const txt3 = await res3.text();
+  const [txt1, txt2, txt3] = await Promise.all([
+    'https://raw.githubusercontent.com/Override92/AiSList/main/AiSList/aislist_blocklist.txt',
+    'https://raw.githubusercontent.com/cevvalkoala/CevvalYoutubeAIBlocklist/main/CevvalYoutubeAIblocklist.txt',
+    'https://raw.githubusercontent.com/NikoboiNFTB/DeSlop/main/block/list.txt'
+  ].map(async url => {
+    const response = await fetch(url, { signal: AbortSignal.timeout(30000) });
+    if (!response.ok) throw Error('List download failed (' + response.status + '): ' + url);
+    return response.text();
+  }));
 
   const aislistEntries = txt1.split('\n')
     .map(l => l.trim())
@@ -51,7 +49,7 @@ async function buildCommunityBlocklist() {
 
   const deslopEntries = txt3.split('\n')
     .map(l => l.trim().replace(/^\/@/, '@'))
-    .filter(l => l && !l.startsWith('#') && !EXCLUSIONS.has(l.toLowerCase()));
+    .filter(l => l && !l.startsWith('#'));
 
   // Local drama platforms and confirmed AI story mills
   const dramaMills = [
@@ -104,44 +102,25 @@ async function buildCommunityBlocklist() {
   ];
 
   const combinedSet = new Set();
-
-  for (const e of dramaMills) {
-    if (!EXCLUSIONS.has(e.toLowerCase())) combinedSet.add(e);
+  for (const entries of [dramaMills, aislistEntries, cevvalEntries, deslopEntries]) {
+    if (!entries.length) throw Error('Empty blocklist source');
+    for (const entry of entries) if (!EXCLUSIONS.has(entry.toLowerCase())) combinedSet.add(entry);
   }
-  for (const e of aislistEntries) {
-    if (!EXCLUSIONS.has(e.toLowerCase())) combinedSet.add(e);
-  }
-  for (const e of cevvalEntries) {
-    if (!EXCLUSIONS.has(e.toLowerCase())) combinedSet.add(e);
-  }
-  for (const e of deslopEntries) {
-    if (!EXCLUSIONS.has(e.toLowerCase())) combinedSet.add(e);
-  }
-
-  const sortedChannels = Array.from(combinedSet);
+  const sortedChannels = [...combinedSet].sort();
 
   console.log(`Aggregated ${sortedChannels.length} unique AI channels/handles/IDs.`);
 
-  const blocklistData = {
-    version: "2.0.0",
-    updatedAt: new Date().toISOString(),
-    description: "Centralized community-curated blocklist for NoSlop - AI Video Blocker for YouTube",
-    sources: [
-      "AiSList (Override92/AiSList) - 44k+ high-confidence AI content mills",
-      "Cevval YouTube AI Music Blocklist (cevvalkoala) - 2k+ AI music spam channels",
-      "YouTube DeSlop (NikoboiNFTB/DeSlop) - Curated generative AI channels",
-      "NoSlop Curated Drama & Story Mills (pranav256) - Micro-drama platforms and synthetic story channels"
-    ],
-    maintainer: "pranav256",
-    channelsCount: sortedChannels.length,
-    channels: sortedChannels,
-  };
-
   const targetPath = path.join(__dirname, '..', 'community-blocklist.json');
-  fs.writeFileSync(targetPath, JSON.stringify(blocklistData, null, 2), 'utf8');
+  const list = JSON.parse(fs.readFileSync(targetPath, 'utf8'));
+  const [major, minor, patch] = list.version.split('.').map(Number);
+  list.version = [major, minor, patch + 1].join('.');
+  list.updatedAt = new Date().toISOString();
+  list.channels = sortedChannels;
+  list.channelsCount = sortedChannels.length;
+  fs.writeFileSync(targetPath, JSON.stringify(list, null, 2), 'utf8');
 
   const stats = fs.statSync(targetPath);
   console.log(`Successfully wrote ${targetPath} (${(stats.size / 1024).toFixed(1)} KB)`);
 }
 
-buildCommunityBlocklist().catch(console.error);
+buildCommunityBlocklist().catch(error => { console.error(error); process.exitCode = 1; });

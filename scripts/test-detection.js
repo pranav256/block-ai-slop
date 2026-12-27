@@ -15,7 +15,7 @@ function testVideo(name, meta, expectedBlocked) {
     score = 1.0;
     reason = commCheck.source;
   } else {
-    const res = window.NoSlopScoring.calculate(meta, {
+    const res = window.NoSlopScoring.calculateScore(meta, {
       sensitivityThreshold: 0.50,
       whitelistVerified: true,
       blockSyntheticDisclosures: true

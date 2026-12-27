@@ -45,6 +45,10 @@ for (const [name, href] of [['','/@日本語'],['','/@emoji-🎥'],['ऐति�
 community.init(['@blocked'], null, [], ['@trusted']);
 assert.ok(community.isChannelBlocked('','/@日本語').blocked,'Personal rule changes retain remote indexes');
 assert.ok(community.isUserChannelBlocked('','/@blocked'));
+community.init([], JSON.parse(JSON.stringify(community.buildIndex(['@one%0A%40two', '@日本語']))));
+assert.ok(community.isChannelBlocked('', '/@one%0A%40two').blocked);
+assert.equal(community.isChannelBlocked('', '/@two').blocked, false, 'A newline cannot create an extra handle');
+assert.equal(community.isChannelBlocked('', '/@one%250A%40two').blocked, false);
 community.init([], [], [], []);
 assert.equal(community.isChannelBlocked('','/@日本語').blocked,false,'An explicitly empty remote list clears indexes');
 

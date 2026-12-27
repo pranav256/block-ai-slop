@@ -8,12 +8,12 @@ Use this document to quickly fill in the fields when submitting **NoSlop** to th
 
 ### Product Name (Max 45 chars)
 ```
-NoSlop — AI Video Blocker for YouTube
+NoSlop - AI Video and Article Filter
 ```
 
 ### Short Description / Summary (Max 132 chars)
 ```
-Detect low-effort generated content on YouTube with local statistical scoring and optional model training data.
+Filter YouTube videos and, on sites you choose, hide likely AI-written articles and posts. Analysis runs in your browser.
 ```
 
 ### Primary Category
@@ -31,9 +31,9 @@ English (United States)
 ## 2. Detailed Store Description (Copy & Paste)
 
 ```markdown
-Tired of your YouTube recommendations getting flooded with low-effort AI slop, fake billionaire drama compilations, automated reddit narration mills, and synthetic voiceovers?
+NoSlop filters videos in YouTube feeds, search results and recommendations. You can also turn on article filtering one site at a time.
 
-NoSlop is a privacy-first adblocker-style extension that scores YouTube feed, search, and recommendation cards using local statistical features.
+Open the popup on a blog or feed and choose Filter articles and posts. After you approve the site, NoSlop looks for authorship disclosures and checks unlabeled English posts of at least 80 words with a local model. It can miss generated posts or hide human writing. Use Show post to read any match. The article filter keeps the text in your browser.
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 🎯 WHY NOSLOP IS DIFFERENT: CREATOR-SAFE
@@ -73,7 +73,6 @@ NoSlop solves this with a multi-signal detection pipeline:
 • No automatic browsing-history collection or upload. User-selected reports stay local and can open a pre-filled GitHub issue.
 • Fully open-source under the MIT license on GitHub: https://github.com/pranav256/block-ai-slop
 
-Take back your YouTube feed today with NoSlop!
 ```
 
 ---
@@ -84,10 +83,18 @@ When submitting, Google requires you to answer specific compliance questions in 
 
 ### Single Purpose Description
 ```
-NoSlop has a single focused purpose: to score and hide low-effort generated content using local statistical analysis on YouTube feeds and search results.
+NoSlop uses local analysis to hide likely generated content on YouTube and on sites where the reader opts into article filtering.
 ```
 
 ### Permission Justifications
+
+#### `activeTab` and `scripting`
+
+The popup reads the current hostname when opened. After approval, the extension injects its bundled article filter into open tabs for that site and registers it for future visits.
+
+#### Optional host permissions for HTTP and HTTPS
+
+The extension requests one protocol and hostname when a reader opts in. It needs access to article text on that site to classify and collapse posts locally. Turning the filter off unregisters the script and requests removal of the site's permission.
 
 #### `storage` & `unlimitedStorage`
 ```

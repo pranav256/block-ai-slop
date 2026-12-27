@@ -1,14 +1,8 @@
-/**
- * NoSlop - Engine 3: Community & Curated Blocklist Consensus (v5.1)
- * Compact exact multi-index lookup of 46,000+ known AI slop channels,
- * automated content mills, and micro-drama platforms.
- * Supports auto-syncing with centralized community-blocklist.json.
- */
-
+/** Exact community matches, local overrides and curated channel names. */
 (() => {
   'use strict';
-
-  // Seeded core drama mills and patterns for instantaneous offline zero-latency matching
+  const scope = globalThis.window ?? globalThis;
+  const normalize = scope.NoSlopText.normalizeChannel;
   const SEEDED_DRAMA_MILLS = new Set([
     "nov drama",
     "velvet romance",
@@ -80,130 +74,45 @@
 
   let userBlockedChannels = new Set();
   let allowedChannels = new Set();
-  let remoteHandles;
-  let remoteChannelIds;
-  let remoteNames;
+  let remote = [];
   let remoteBlockedVideos = new Set();
-  let totalRemoteCount = 0;
-  const imul = Math.imul;
 
-  function hashString(value) {
+  // The worker builds these once per list. Hashes select a bucket, never a match.
+  function bucket(key) {
     let hash = 2166136261;
-    for (let i = 0; i < value.length; i++) {
-      hash ^= value.charCodeAt(i);
-      hash = imul(hash, 16777619);
-    }
-    return hash >>> 0;
+    for (let i = 0; i < key.length; i++) hash = Math.imul(hash ^ key.charCodeAt(i), 16777619);
+    return hash & 4095;
   }
 
-  // Exact lookup with one canonical string per entry and a compact 32-bit
-  // hash index. Hash collisions are always resolved by string comparison.
-  class CompactExactIndex {
-    constructor(values = []) {
-      const unique = Array.from(new Set(values.filter(Boolean)));
-      unique.sort();
-      const entries = unique
-        .map(value => ({ value, hash: hashString(value) }))
-        .sort((a, b) => a.hash - b.hash || a.value.localeCompare(b.value));
-
-      this.hashes = new Uint32Array(entries.length);
-      this.offsets = new Uint32Array(entries.length + 1);
-      for (let i = 0; i < entries.length; i++) {
-        this.hashes[i] = entries[i].hash;
-        let length = 0;
-        for (const character of entries[i].value) {
-          const code = character.codePointAt(0);
-          length += code < 0x80 ? 1 : code < 0x800 ? 2 : code < 0x10000 ? 3 : 4;
-        }
-        this.offsets[i + 1] = this.offsets[i] + length;
-      }
-      this.bytes = new Uint8Array(this.offsets[entries.length]);
-      let at = 0;
-      for (const entry of entries) {
-        for (const character of entry.value) {
-          const code = character.codePointAt(0);
-          if (code < 0x80) this.bytes[at++] = code;
-          else if (code < 0x800) {
-            this.bytes[at++] = 0xc0 | code >> 6; this.bytes[at++] = 0x80 | code & 63;
-          } else if (code < 0x10000) {
-            this.bytes[at++] = 0xe0 | code >> 12; this.bytes[at++] = 0x80 | code >> 6 & 63; this.bytes[at++] = 0x80 | code & 63;
-          } else {
-            this.bytes[at++] = 0xf0 | code >> 18; this.bytes[at++] = 0x80 | code >> 12 & 63; this.bytes[at++] = 0x80 | code >> 6 & 63; this.bytes[at++] = 0x80 | code & 63;
-          }
-        }
-      }
+  function buildIndex(channels) {
+    const buckets = Array(4096).fill('\n');
+    for (const channel of channels) {
+      const key = identity(channel);
+      if (key && key !== ':') buckets[bucket(key)] += key + '\n';
     }
-
-    has(value) {
-      if (!value || this.hashes.length === 0) return false;
-      const hash = hashString(value);
-      let low = 0;
-      let high = this.hashes.length;
-      while (low < high) {
-        const middle = (low + high) >>> 1;
-        if (this.hashes[middle] < hash) low = middle + 1;
-        else high = middle;
-      }
-
-      for (let i = low; i < this.hashes.length && this.hashes[i] === hash; i++) {
-        let at = this.offsets[i], characterIndex = 0;
-        const end = this.offsets[i + 1];
-        while (at < end && characterIndex < value.length) {
-          const first = this.bytes[at++];
-          let code = first;
-          if (first >= 0xf0) code = (first & 7) << 18 | (this.bytes[at++] & 63) << 12 | (this.bytes[at++] & 63) << 6 | this.bytes[at++] & 63;
-          else if (first >= 0xe0) code = (first & 15) << 12 | (this.bytes[at++] & 63) << 6 | this.bytes[at++] & 63;
-          else if (first >= 0xc0) code = (first & 31) << 6 | this.bytes[at++] & 63;
-          if (value.codePointAt(characterIndex) !== code) break;
-          characterIndex += code > 0xffff ? 2 : 1;
-        }
-        if (at === end && characterIndex === value.length) return true;
-      }
-      return false;
-    }
-
-    get size() {
-      return this.hashes.length;
-    }
+    return { buckets };
   }
 
-  remoteHandles = new CompactExactIndex();
-  remoteChannelIds = new CompactExactIndex();
-  remoteNames = new CompactExactIndex();
-
-  function normalize(str) {
-    if (typeof str !== 'string' || !str) return '';
-    if (window.NoSlopText?.normalizeChannel) {
-      return window.NoSlopText.normalizeChannel(str);
-    }
-    return str.toLowerCase()
-      .replace(/[аàáâãäå]/g, 'a')
-      .replace(/[еéèêë]/g, 'e')
-      .replace(/[іíìîï]/g, 'i')
-      .replace(/[оóòôõö]/g, 'o')
-      .replace(/[р]/g, 'p')
-      .replace(/[с]/g, 'c')
-      .replace(/\bal\b/gi, 'ai')
-      .replace(/[@\-_]/g, ' ')
-      .replace(/\s+/g, ' ')
-      .trim();
+  function contains(key) {
+    return remote[bucket(key)]?.includes('\n' + key + '\n');
   }
 
   function identity(value) {
     if (typeof value !== 'string') return '';
     const raw = value.trim().replace(/^(?:https?:\/\/)?(?:www\.|m\.)?youtube\.com(?=\/)/i, '').split(/[?#]/)[0].replace(/\/+$/, '');
     const id = raw.match(/^\/channel\/(UC[a-zA-Z0-9_-]{22})(?:\/.*)?$/) || raw.match(/^(UC[a-zA-Z0-9_-]{22})$/);
-    if (id) return `id:${id[1]}`;
+    if (id) return '#' + id[1];
     const handle = raw.match(/^\/?@([^/]+)(?:\/.*)?$/);
     if (handle) {
       let decoded = handle[1];
       try { decoded = decodeURIComponent(decoded); } catch { /* Keep malformed encodings literal. */ }
-      return `handle:${decoded.normalize('NFKC').toLowerCase()}`;
+      return '@' + decoded.normalize('NFKC').toLowerCase().replace(/[%\n]/g, ch => ch === '%' ? '%25' : '%0A');
     }
-    return raw && !raw.startsWith('/') && !raw.includes('://') ? `name:${normalize(raw)}` : '';
+    return raw && !raw.startsWith('/') && !raw.includes('://') ? ':' + normalize(raw) : '';
   }
 
   function personalMatch(entries, channelName, channelHref) {
+    if (!entries.size) return false;
     if (entries.has(identity(channelHref))) return true;
     if (entries.has(identity(channelName))) return true;
     // Preserve name-only matching for old personal @handle entries when links are absent.
@@ -211,48 +120,16 @@
   }
 
   function initCommunityEngine(userList = [], remoteChannels = [], remoteVideos = [], allowedList = []) {
-    // Support calling init with 3 args: (userList, remoteChannels, allowedList)
-    if (Array.isArray(remoteVideos) && allowedList.length === 0 && remoteVideos.some(x => typeof x === 'string' && x.startsWith('@'))) {
-      allowedList = remoteVideos;
-      remoteVideos = [];
-    }
-
-    userBlockedChannels = new Set(
-      (Array.isArray(userList) ? userList : [])
-        .filter(item => typeof item === 'string')
-        .map(identity)
-        .filter(Boolean)
-    );
-    allowedChannels = new Set(
-      (Array.isArray(allowedList) ? allowedList : [])
-        .filter(item => typeof item === 'string')
-        .map(identity)
-        .filter(Boolean)
-    );
-    remoteBlockedVideos = new Set(
-      (Array.isArray(remoteVideos) ? remoteVideos : []).filter(item => typeof item === 'string')
-    );
-
+    const personal = list => new Set((Array.isArray(list) ? list : []).map(identity).filter(Boolean));
+    userBlockedChannels = personal(userList);
+    allowedChannels = personal(allowedList);
+    remoteBlockedVideos = new Set(Array.isArray(remoteVideos) ? remoteVideos.filter(id => typeof id === 'string') : []);
     if (remoteChannels !== null) {
-      const handles = [];
-      const channelIds = [];
-      const names = [];
-      totalRemoteCount = Array.isArray(remoteChannels) ? remoteChannels.length : 0;
-
-      for (const item of (Array.isArray(remoteChannels) ? remoteChannels : [])) {
-        if (typeof item !== 'string' || !item.trim()) continue;
-        const key = identity(item);
-        if (key.startsWith('id:')) channelIds.push(key.slice(3));
-        else if (key.startsWith('handle:')) handles.push(key.slice(7));
-        else if (key.startsWith('name:')) names.push(key.slice(5));
-      }
-
-      remoteHandles = new CompactExactIndex(handles);
-      remoteChannelIds = new CompactExactIndex(channelIds);
-      remoteNames = new CompactExactIndex(names);
+      // Existing installations may still have the raw array during migration.
+      const index = Array.isArray(remoteChannels) ? buildIndex(remoteChannels) : remoteChannels;
+      remote = Array.isArray(index?.buckets) ? index.buckets : [];
     }
-
-    window.NoSlopSemantic?.initializeDefaults?.();
+    scope.NoSlopSemantic?.initializeDefaults?.();
   }
 
   function isChannelAllowed(channelName, channelHref = '') {
@@ -278,16 +155,16 @@
     }
 
     // 3. Check community channel names
-    if (remoteNames.has(normName)) {
+    if (normName && contains(':' + normName)) {
       return { blocked: true, source: 'Community Blocklist Name' };
     }
 
     // 4. Check channel handle and ID from href
     const key = identity(channelHref);
-    if (key.startsWith('handle:') && remoteHandles.has(key.slice(7))) {
+    if (key[0] === '@' && contains(key)) {
       return { blocked: true, source: 'Community Blocklist Handle' };
     }
-    if (key.startsWith('id:') && remoteChannelIds.has(key.slice(3))) {
+    if (key[0] === '#' && contains(key)) {
       return { blocked: true, source: 'Community Blocklist ID' };
     }
 
@@ -299,20 +176,12 @@
     return remoteBlockedVideos.has(videoId);
   }
 
-  window.NoSlopCommunity = {
+  scope.NoSlopCommunity = {
+    buildIndex,
     init: initCommunityEngine,
     isChannelAllowed,
     isUserChannelBlocked,
     isChannelBlocked,
-    isVideoBlocked,
-    normalize,
-    getCuratedCount: () => SEEDED_DRAMA_MILLS.size,
-    getUserCount: () => userBlockedChannels.size,
-    getRemoteCount: () => totalRemoteCount,
-    getIndexStats: () => ({
-      handles: remoteHandles?.size || 0,
-      channelIds: remoteChannelIds?.size || 0,
-      names: remoteNames?.size || 0
-    })
+    isVideoBlocked
   };
 })();

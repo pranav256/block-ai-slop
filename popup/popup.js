@@ -43,12 +43,13 @@ document.addEventListener('DOMContentLoaded', () => {
         btn.classList.toggle('active', btn.dataset.val === sensitivity);
       });
 
-      chrome.storage.local.get(['stats', 'remoteChannels', 'lastCommunitySync'], (localData) => {
+      chrome.storage.local.get(['stats', 'communityCount', 'lastCommunitySync'], (localData) => {
         const total = localData?.stats?.totalBlocked || currentSettings.stats?.totalBlocked || 0;
         totalCountEl.textContent = total.toLocaleString();
-        const remoteCount = Array.isArray(localData?.remoteChannels) ? localData.remoteChannels.length : 0;
+        const remoteCount = localData?.communityCount || 0;
         communityCountBadge.textContent = `${remoteCount.toLocaleString()} Entries`;
 
+        syncStatus.textContent = remoteCount ? 'Community list ready' : 'Waiting for first sync';
         if (localData?.lastCommunitySync) {
           const syncDate = new Date(localData.lastCommunitySync);
           lastSyncTime.textContent = `Synced: ${syncDate.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}`;
@@ -61,16 +62,59 @@ document.addEventListener('DOMContentLoaded', () => {
 
     chrome.tabs.query({ active: true, currentWindow: true }, (tabs) => {
       if (tabs?.[0]?.id) {
-        chrome.runtime.sendMessage(
-          { action: 'getTabCount', tabId: tabs[0].id },
-          (response) => {
-            if (response && response.count !== undefined) {
-              tabCountEl.textContent = response.count.toLocaleString();
-            }
-          }
-        );
+        showArticleFilter(tabs[0]);
+        showTabCount(tabs[0].id);
       }
     });
+  }
+
+  function showTabCount(tabId) {
+    chrome.tabs.sendMessage(tabId, { action: 'getTabCount' }, response => {
+      tabCountEl.textContent = chrome.runtime.lastError ? '0' : (response?.count ?? 0).toLocaleString();
+    });
+  }
+
+  async function showArticleFilter(tab) {
+    if (!/^https?:/.test(tab.url)) return;
+    const { protocol, hostname } = new URL(tab.url);
+    if (/(^|\.)(youtube|ytimg)\.com$/.test(hostname) || hostname === 'chromewebstore.google.com') return;
+    const match = protocol + '//' + hostname + '/*';
+    const input = document.getElementById('toggleArticles');
+    const status = document.getElementById('articleStatus');
+    const help = 'Checks English posts of 80+ words and AI labels locally. It can miss posts or hide human writing. Use Show post to read a match.';
+    document.getElementById('articleSection').hidden = false;
+    document.getElementById('articleSite').textContent = protocol + '//' + hostname;
+    status.textContent = help;
+    try {
+      const scripts = await chrome.scripting.getRegisteredContentScripts();
+      input.checked = scripts.some(script => script.id.startsWith('articles-') && script.matches.includes(match));
+    } catch {
+      status.textContent = 'Could not check site access. Reopen NoSlop to try again.';
+      return;
+    }
+    input.disabled = false;
+    input.onchange = async () => {
+      const enabled = input.checked;
+      input.disabled = true;
+      status.textContent = enabled ? 'Waiting for site access…' : 'Restoring posts…';
+      try {
+        const result = await chrome.runtime.sendMessage({ action: 'setArticleSite', match, enabled });
+        if (result?.denied) {
+          input.checked = false;
+          status.textContent = 'Site access declined. Articles will stay visible.';
+          return;
+        }
+        if (!result?.ok) throw Error('Site change failed');
+        if (result.accessRemains) status.textContent = 'Filtering is off. Review site access in your browser settings.';
+        else status.textContent = result.refresh ? 'Reload this page to start filtering.' : help;
+        showTabCount(tab.id);
+      } catch {
+        input.checked = !enabled;
+        status.textContent = 'Could not change the filter. Check site access and try again.';
+      } finally {
+        input.disabled = false;
+      }
+    };
   }
 
   function updateStatusDisplay(isEnabled) {
@@ -104,7 +148,7 @@ document.addEventListener('DOMContentLoaded', () => {
         lastSyncTime.textContent = 'Just now';
         communityCountBadge.textContent = `${(response.count || 0).toLocaleString()} Entries`;
       } else {
-        syncStatus.textContent = 'Ready (Default list active)';
+        syncStatus.textContent = 'Sync failed. Try again later.';
       }
     });
   });
@@ -181,7 +225,7 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   resetDefaultsBtn.addEventListener('click', () => {
-    if (confirm('Reset all detection engines and rules to defaults?')) {
+    if (confirm('Reset YouTube filters and channel rules and resume NoSlop?')) {
       chrome.storage.sync.set({
         enabled: true,
         engineScoring: true,

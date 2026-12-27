@@ -38,15 +38,8 @@
   }
 
   function normalizeChannel(value) {
-    return compactText(value)
-      .replace(/^@/, '')
-      .replace(/\bai\b/g, 'ai');
+    return compactText(value).replace(/^@/, '');
   }
 
-  window.NoSlopText = {
-    normalizeText,
-    compactText,
-    normalizeChannel,
-    stripZeroWidth: value => typeof value === 'string' ? value.replace(ZERO_WIDTH_RE, '') : ''
-  };
+  (globalThis.window ?? globalThis).NoSlopText = { normalizeText, compactText, normalizeChannel };
 })();

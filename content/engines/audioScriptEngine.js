@@ -10,13 +10,8 @@
 (() => {
   'use strict';
 
-  function normalize(text) {
-    if (window.NoSlopText?.compactText) return window.NoSlopText.compactText(text);
-    return String(text || '').normalize('NFKC').toLowerCase().replace(/\s+/g, ' ').trim();
-  }
-
   function analyzeScriptPerplexity(text) {
-    const normalized = normalize(text);
+    const normalized = window.NoSlopText.compactText(text);
     if (normalized.length < 80) return { score: 0, reason: null, evidence: {} };
 
     const tokens = normalized.split(' ').filter(Boolean);
@@ -29,7 +24,7 @@
     }
     const repeatedTrigrams = Array.from(trigrams.values()).filter(count => count > 1).length;
     const repetition = repeatedTrigrams / Math.max(1, trigrams.size);
-    const sentences = String(text || '').split(/[.!?。！？]+/u).map(normalize).filter(Boolean);
+    const sentences = String(text || '').split(/[.!?。！？]+/u).map(window.NoSlopText.compactText).filter(Boolean);
     const sentenceLengths = sentences.map(sentence => sentence.split(' ').length);
     const mean = sentenceLengths.length
       ? sentenceLengths.reduce((sum, value) => sum + value, 0) / sentenceLengths.length

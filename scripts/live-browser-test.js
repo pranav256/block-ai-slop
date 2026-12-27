@@ -142,12 +142,12 @@ async function run() {
           return response;
         } catch (error) { entry.error = error.name; throw error; }
       };
-      globalThis.parseVideoMetadata = (html, videoId) => {
-        const metadata = originalParser(html, videoId);
+      globalThis.parseVideoMetadata = (html, videoId, state) => {
+        const metadata = originalParser(html, videoId, state);
         const entry = lookupDiagnostics.findLast(item => item.videoId === videoId);
         if (entry) {
-          entry.parsed = !!metadata; entry.characters = html.length;
-          entry.playerStatus = html.match(/"playabilityStatus":\\s*\\{"status":"([A-Z_]+)"/)?.[1];
+          entry.parsed = !!metadata; entry.characters = (entry.characters || 0) + html.length;
+          entry.playerStatus ??= html.match(/"playabilityStatus":\\s*\\{"status":"([A-Z_]+)"/)?.[1];
         }
         return metadata;
       };

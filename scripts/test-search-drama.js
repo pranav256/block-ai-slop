@@ -46,12 +46,18 @@ const cleanLaptopReview = {
   isVerified: false
 };
 
+const laptopShort = {
+  title: 'ASUS Expertbook P1 Intel Core 5 210H - Best laptops under ₹60,000 🔥 #Laptop',
+  channelName: 'Techy Imran', channelHref: '/@TechyImran', videoId: '1GpyOA5SdAE', isShort: true
+};
+laptopShort.snippet = laptopShort.fullUntruncatedTitle = laptopShort.title;
+
 function evaluate(card) {
-  const commCheck = window.NoSlopCommunity.isChannelBlocked(card.channelName);
+  const commCheck = window.NoSlopCommunity.isChannelBlocked(card.channelName, card.channelHref);
   if (commCheck.blocked) {
     return { isBlocked: true, score: 1.0, reason: commCheck.source };
   }
-  return window.NoSlopScoring.calculate(card, {
+  return window.NoSlopScoring.calculateScore(card, {
     sensitivityThreshold: 0.50,
     whitelistVerified: true,
     blockSyntheticDisclosures: true
@@ -70,6 +76,9 @@ if (!evaluate(sampleOnlyTitle).isBlocked) throw new Error('Sample 1 title only s
 if (!evaluate(sample2).isBlocked) throw new Error('Sample 2 should be blocked');
 if (!evaluate(sampleTop).isBlocked) throw new Error('Sample Top should be blocked');
 if (evaluate(cleanStarTalk).isBlocked) throw new Error('StarTalk should remain clean');
+if (evaluate(laptopShort).isBlocked || window.NoSlopCommunity.isChannelBlocked('', '/channel/UCz3-FpMsEyyGvryZULBLuxA').blocked) {
+  throw new Error('Techy Imran laptop Short and channel should remain clean');
+}
 if (evaluate(cleanLaptopReview).isBlocked) throw new Error('Laptop review should remain clean');
 
 console.log('All search drama tests passed successfully!');

@@ -6,7 +6,7 @@ if (jsonOnly) console.log = () => {};
 const initializedAt = performance.now();
 
 console.log('='.repeat(65));
-console.log('  NoSlop 5.1 - Performance & Resource Benchmark Harness');
+console.log('  NoSlop - Performance & Resource Benchmark Harness');
 console.log('='.repeat(65));
 
 // 1. Measure Baseline Memory

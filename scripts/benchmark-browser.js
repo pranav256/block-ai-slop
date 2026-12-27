@@ -56,7 +56,7 @@ async function measure(source) {
     if (source) {
       const data = JSON.parse(fs.readFileSync(path.join(source, 'community-blocklist.json'), 'utf8'));
       await client.evaluate(`(() => {
-        window.chrome={runtime:{lastError:null,onMessage:{addListener(){}},sendMessage(message,callback){if(message.action==='getVideoMetadata'){metadataRequests++;setTimeout(()=>callback(null),0);}}},storage:{sync:{get(keys,callback){callback({sensitivity:'balanced'});},set(){}},local:{get(keys,callback){callback({remoteChannels:${JSON.stringify(data.channels)}});},set(){}},onChanged:{addListener(){}}}};
+        window.chrome={runtime:{lastError:null,getManifest:()=>({permissions:['offscreen']}),onMessage:{addListener(){}},sendMessage(message,callback){if(message.action==='getVideoMetadata'){metadataRequests++;setTimeout(()=>callback(null),0);}}},storage:{sync:{get(keys,callback){callback({sensitivity:'balanced'});},set(){}},local:{get(keys,callback){callback({remoteChannels:${JSON.stringify(data.channels)}});},set(){}},onChanged:{addListener(){}}}};
       })()`);
       const manifest = JSON.parse(fs.readFileSync(path.join(source, 'manifest.json'), 'utf8'));
       for (const script of manifest.content_scripts[0].js) await client.evaluate(fs.readFileSync(path.join(source, script), 'utf8'));

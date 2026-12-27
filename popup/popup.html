@@ -26,6 +26,17 @@
       </label>
     </header>
 
+    <section id="articleSection" class="rule-list" hidden>
+      <label class="rule-item">
+        <span class="rule-text">
+          <span class="rule-label">Filter articles and posts</span>
+          <span id="articleSite"></span>
+        </span>
+        <input type="checkbox" id="toggleArticles" class="sub-toggle" aria-describedby="articleStatus" disabled>
+      </label>
+      <p id="articleStatus" role="status"></p>
+    </section>
+
     <!-- Metrics Card -->
     <section class="metrics-card">
       <div class="metric-item">
@@ -42,7 +53,7 @@
     <!-- Detection Engines -->
     <section class="section">
       <div class="section-header">
-        <h2 class="section-title">Detection engines</h2>
+        <h2 class="section-title">YouTube filters</h2>
         <span class="badge-recommended">Smart Filter</span>
       </div>
 
@@ -95,7 +106,7 @@
       </div>
       <div class="community-sync-box">
         <div class="community-sync-info">
-          <span class="community-sync-status" id="syncStatus">Connected to GitHub</span>
+          <span class="community-sync-status" id="syncStatus">Community list</span>
           <span class="community-sync-time" id="lastSyncTime">Syncs automatically</span>
         </div>
         <div class="community-sync-actions">
@@ -152,7 +163,7 @@
 
     <!-- Footer -->
     <footer class="footer">
-      <button type="button" id="resetDefaultsBtn" class="btn-link">Reset all engines to default</button>
+      <button type="button" id="resetDefaultsBtn" class="btn-link">Reset YouTube filters</button>
       <span class="footer-note">Updates instantly</span>
     </footer>
   </div>

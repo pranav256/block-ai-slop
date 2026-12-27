@@ -1,5 +1,7 @@
 /** Storage, community sync, tab counters and bounded local video inspection. */
 
+importScripts('../content/engines/textNormalization.js', '../content/engines/communityEngine.js');
+
 const GITHUB_TRAINING_DATA_URL = 'https://raw.githubusercontent.com/pranav256/block-ai-slop/main/community-blocklist.json';
 const TRAINING_SYNC_ALARM = 'noslop-training-sync';
 const MAX_REMOTE_CHANNELS = 500000;
@@ -12,12 +14,27 @@ const metadataQueue = [];
 let activeMetadataRequests = 0;
 let metadataBackoffUntil = 0;
 
-function parseVideoMetadata(html, videoId) {
-  const assignment = /(?:\bytInitialPlayerResponse\s*=|window\["ytInitialPlayerResponse"\]\s*=)\s*/g.exec(html);
-  if (!assignment || html[assignment.index + assignment[0].length] !== '{') return null;
-  const start = assignment.index + assignment[0].length;
-  let depth = 0, quoted = false, escaped = false;
-  for (let index = start; index < html.length; index++) {
+function parseVideoMetadata(html, videoId, state = {}) {
+  let { depth = 0, quoted = false, escaped = false } = state;
+  if (!depth) {
+    html = (state.prefix || '') + html;
+    const assignment = /(?:\bytInitialPlayerResponse|window\["ytInitialPlayerResponse"\])\s*=\s*/.exec(html);
+    if (!assignment) {
+      // Retain a split assignment, including any whitespace before the equals sign.
+      const trimmed = html.trimEnd();
+      state.prefix = trimmed.slice(-40) + (trimmed.length < html.length ? ' ' : '');
+      return null;
+    }
+    html = html.slice(assignment.index + assignment[0].length);
+    if (!html.length) {
+      state.prefix = 'ytInitialPlayerResponse=';
+      return null;
+    }
+    if (html[0] !== '{') { state.done = true; return null; }
+    state.json = '';
+    state.prefix = '';
+  }
+  for (let index = 0; index < html.length; index++) {
     const char = html[index];
     if (quoted) {
       if (escaped) escaped = false;
@@ -26,8 +43,9 @@ function parseVideoMetadata(html, videoId) {
     } else if (char === '"') quoted = true;
     else if (char === '{') depth++;
     else if (char === '}' && --depth === 0) {
+      state.done = true;
       try {
-        const player = JSON.parse(html.slice(start, index + 1));
+        const player = JSON.parse(state.json + html.slice(0, index + 1));
         const details = player.videoDetails;
         if (player.playabilityStatus?.status !== 'OK' || details?.videoId !== videoId) return null;
         return {
@@ -41,6 +59,8 @@ function parseVideoMetadata(html, videoId) {
       } catch { return null; }
     }
   }
+  state.json += html;
+  Object.assign(state, { depth, quoted, escaped });
   return null;
 }
 
@@ -132,21 +152,18 @@ async function fetchVideoMetadata(videoId) {
     if (!response.ok || !response.body) return null;
     const reader = response.body.getReader();
     const decoder = new TextDecoder();
-    let html = '', bytes = 0;
+    const state = {};
+    let bytes = 0;
     try {
       while (true) {
         const { done, value } = await reader.read();
         if (done) break;
         bytes += value.byteLength;
         if (bytes > 3000000) return null;
-        html += decoder.decode(value, { stream: true });
-        // Stop before downloading recommendations once the player's own JSON is complete.
-        if (html.includes('ytInitialPlayerResponse')) {
-          const metadata = parseVideoMetadata(html, videoId);
-          if (metadata) return metadata;
-        }
+        const metadata = parseVideoMetadata(decoder.decode(value, { stream: true }), videoId, state);
+        if (state.done) return metadata;
       }
-      return parseVideoMetadata(html + decoder.decode(), videoId);
+      return parseVideoMetadata(decoder.decode(), videoId, state);
     } finally { await reader.cancel().catch(() => {}); }
   } catch { metadataBackoffUntil = Date.now() + 30000; return null; }
   finally { clearTimeout(timeout); }
@@ -196,22 +213,33 @@ const DEFAULT_SETTINGS = {
   }
 };
 
+function saveCommunity(data) {
+  return chrome.storage.local.set({
+    remoteChannels: NoSlopCommunity.buildIndex(data.channels),
+    communityCount: data.channels.length,
+    remoteVideos: data.videos,
+    communityVersion: data.version,
+    lastCommunitySync: data.updatedAt
+  });
+}
+
 async function ensureLocalTrainingData() {
   try {
-    const localData = await chrome.storage.local.get(['remoteChannels']);
-    if (!localData.remoteChannels || localData.remoteChannels.length === 0) {
-      const res = await fetch(chrome.runtime.getURL('community-blocklist.json'));
-      if (res.ok) {
-        const json = validateBlocklist(await res.json());
-        if (json) {
-          await chrome.storage.local.set({
-            remoteChannels: json.channels,
-            remoteVideos: json.videos,
-            communityVersion: json.version,
-            lastCommunitySync: json.updatedAt
-          });
-        }
-      }
+    const { communityCount } = await chrome.storage.local.get('communityCount');
+    if (communityCount > 0) return;
+    const { remoteChannels } = await chrome.storage.local.get('remoteChannels');
+    if (Array.isArray(remoteChannels) && remoteChannels.length) {
+      await chrome.storage.local.set({
+        remoteChannels: NoSlopCommunity.buildIndex(remoteChannels), communityCount: remoteChannels.length
+      });
+      return;
+    }
+    // Lite gets its first list through the normal community sync.
+    if (!chrome.runtime.getManifest().permissions.includes('offscreen')) return;
+    const res = await fetch(chrome.runtime.getURL('community-blocklist.json'));
+    if (res.ok) {
+      const data = validateBlocklist(await res.json());
+      if (data) await saveCommunity(data);
     }
   } catch (err) {
     console.warn('[NoSlop Background] Training data load error:', err.message);
@@ -296,17 +324,14 @@ async function syncTrainingData() {
     }
 
     const data = validateBlocklist(await res.json());
-    const stored = await chrome.storage.local.get(['communityVersion']);
-    if (data && (!stored.communityVersion || compareVersions(data.version, stored.communityVersion) >= 0)) {
-      await chrome.storage.local.set({
-        remoteChannels: data.channels,
-        remoteVideos: data.videos,
-        communityVersion: data.version,
-        lastCommunitySync: data.updatedAt
-      });
-      return { success: true, count: data.channels.length };
+    if (!data) return { success: false, status: 'invalid' };
+    const stored = await chrome.storage.local.get(['communityVersion', 'lastCommunitySync', 'communityCount']);
+    const version = compareVersions(data.version, stored.communityVersion);
+    if (version < 0) return { success: false, status: 'stale', version: data.version };
+    if (version || data.updatedAt !== stored.lastCommunitySync || data.channels.length !== stored.communityCount) {
+      await saveCommunity(data);
     }
-    if (data) return { success: false, status: 'stale', version: data.version };
+    return { success: true, count: data.channels.length };
   } catch (err) {
     console.warn('[NoSlop Background] Training data sync failed, falling back to local:', err.message);
     await ensureLocalTrainingData();
@@ -314,19 +339,54 @@ async function syncTrainingData() {
   }
 }
 
-const tabCounts = new Map();
+const articleFiles = ['content/engines/textNormalization.js', 'content/engines/articleModel.js',
+  'content/engines/articleEngine.js', 'content/articles.js'];
 
-chrome.tabs.onUpdated.addListener((tabId, changeInfo) => {
-  if (changeInfo.status === 'loading') {
-    tabCounts.delete(tabId);
-    chrome.action.setBadgeText({ tabId, text: '' });
+async function stopArticles(script, revoked) {
+  await chrome.scripting.unregisterContentScripts({ ids: [script.id] });
+  const [match] = script.matches;
+  // After Chrome revokes a host we can no longer find its tabs by URL.
+  const tabs = await chrome.tabs.query(revoked ? {} : { url: match });
+  await Promise.allSettled(tabs.map(tab => chrome.tabs.sendMessage(tab.id, { action: 'stopArticles', match })));
+}
+
+chrome.permissions.onRemoved.addListener(async ({ origins }) => {
+  if (!origins?.length) return;
+  for (const script of await chrome.scripting.getRegisteredContentScripts()) {
+    if (script.id.startsWith('articles-') && (origins.includes(script.matches[0]) ||
+        !await chrome.permissions.contains({ origins: script.matches }))) await stopArticles(script, true);
   }
 });
 
-chrome.tabs.onRemoved.addListener((tabId) => {
-  tabCounts.delete(tabId);
-});
+async function setArticleSite(match, enabled) {
+  const { protocol, hostname } = new URL(match);
+  if (!['https:', 'http:'].includes(protocol) || hostname.includes('*') ||
+      match !== protocol + '//' + hostname + '/*' || /(^|\.)(youtube|ytimg)\.com$/.test(hostname)) return;
+  // The permission prompt can close the popup. Finish registration in the worker.
+  if (enabled && !await chrome.permissions.request({ origins: [match] })) return { denied: true };
+  const id = 'articles-' + protocol + hostname;
+  const [script] = await chrome.scripting.getRegisteredContentScripts({ ids: [id] });
+  if (!enabled) {
+    if (script) await stopArticles(script, false);
+    const removed = await chrome.permissions.remove({ origins: [match] }).catch(() => false);
+    return { ok: true, accessRemains: !removed };
+  }
+  if (!script) {
+    try {
+      await chrome.scripting.registerContentScripts([{ id, matches: [match], js: articleFiles }]);
+    } catch (error) {
+      await chrome.permissions.remove({ origins: [match] });
+      throw error;
+    }
+  }
+  const tabs = await chrome.tabs.query({ url: match });
+  const results = await Promise.allSettled(tabs.map(tab => chrome.scripting.executeScript({
+    target: { tabId: tab.id }, files: articleFiles
+  })));
+  return { ok: true, refresh: results.some((result, i) => tabs[i].active && result.status === 'rejected') };
+}
 
+// Chromium clears per-tab badges on document navigation. Content scripts own the counts.
 // Batch counter writes instead of writing storage for every card.
 let pendingBlockedCount = 0;
 let statsFlushTimeout = null;
@@ -347,7 +407,6 @@ function setTabCount(tabId, count) {
   const normalizedCount = Number.isFinite(count)
     ? Math.max(0, Math.floor(count))
     : 0;
-  tabCounts.set(tabId, normalizedCount);
   chrome.action.setBadgeText({
     tabId,
     text: normalizedCount > 0 ? String(normalizedCount) : ''
@@ -357,7 +416,11 @@ function setTabCount(tabId, count) {
 
 chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
   if (message.target === 'noslop-media') return;
-  if (message.action === 'inspectVideoFrames') {
+  if (message.action === 'setArticleSite' && sender.url === chrome.runtime.getURL('popup/popup.html')) {
+    setArticleSite(message.match, message.enabled).then(sendResponse, () => sendResponse({ ok: false }));
+    return true;
+  }
+  if (message.action === 'inspectVideoFrames' && chrome.offscreen) {
     inspectVideoFrames(message.videoId).then(sendResponse);
     return true;
   }
@@ -365,38 +428,19 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
     getVideoMetadata(message.videoId).then(sendResponse);
     return true;
   }
-  if (message.action === 'videoBlocked' && sender.tab?.id) {
-    const tabId = sender.tab.id;
-    const increment = Number.isFinite(message.count) ? Math.max(1, Math.floor(message.count)) : 1;
-    const current = setTabCount(tabId, (tabCounts.get(tabId) || 0) + increment);
-
-    pendingBlockedCount += increment;
-    if (!statsFlushTimeout) {
-      statsFlushTimeout = setTimeout(() => {
-        statsFlushTimeout = null;
-        flushStats();
-      }, 2500);
-    }
-
-    sendResponse({ currentTabCount: current });
-    return true;
-  }
-
-  if (message.action === 'tabCountSync' && sender.tab?.id) {
-    sendResponse({ currentTabCount: setTabCount(sender.tab.id, message.count) });
-    return true;
-  }
-
-  if (message.action === 'getTabCount') {
-    const tabId = message.tabId;
-    chrome.tabs.sendMessage(tabId, { action: 'getTabCount' }, (response) => {
-      if (chrome.runtime.lastError || !response) {
-        sendResponse({ count: tabCounts.get(tabId) || 0 });
-        return;
+  if (message.action === 'tabCountSync' && sender.tab?.id != null) {
+    const currentTabCount = setTabCount(sender.tab.id, message.count);
+    if (Number.isSafeInteger(message.added) && message.added > 0) {
+      pendingBlockedCount += message.added;
+      if (!statsFlushTimeout) {
+        statsFlushTimeout = setTimeout(() => {
+          statsFlushTimeout = null;
+          flushStats();
+        }, 2500);
       }
-      sendResponse({ count: setTabCount(tabId, response.count) });
-    });
-    return true;
+    }
+    sendResponse({ currentTabCount });
+    return;
   }
 
   if (message.action === 'syncTrainingData') {

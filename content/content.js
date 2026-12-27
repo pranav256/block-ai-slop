@@ -60,9 +60,11 @@
   const processingCards = new WeakSet();
   const hydrationRetryCounts = new WeakMap();
   const originalCardStyles = new WeakMap();
+  const hasInspector = chrome.runtime.getManifest().permissions.includes('offscreen');
   const inspections = new WeakMap();
   const BLOCK_STYLE_PROPERTIES = ['display', 'height', 'min-height', 'margin', 'padding', 'overflow'];
   let tabCountSyncTimeout = null;
+  let newlyBlocked = 0;
 
   function initializeEngines() {
     hasIdAllowEntry = (Array.isArray(settings.allowedChannels) ? settings.allowedChannels : []).some(value =>
@@ -77,17 +79,21 @@
   }
 
   function syncTabCount() {
+    clearTimeout(tabCountSyncTimeout);
     tabCountSyncTimeout = null;
     const count = document.querySelectorAll('[data-noslop-status="blocked"]').length;
     try {
-      chrome.runtime.sendMessage({ action: 'tabCountSync', count });
+      chrome.runtime.sendMessage({ action: 'tabCountSync', count, added: newlyBlocked });
+      newlyBlocked = 0;
     } catch {}
   }
 
   function scheduleTabCountSync() {
-    if (tabCountSyncTimeout) clearTimeout(tabCountSyncTimeout);
-    tabCountSyncTimeout = setTimeout(syncTabCount, 50);
+    tabCountSyncTimeout ??= setTimeout(syncTabCount, 50);
   }
+
+  window.addEventListener('pagehide', () => { if (newlyBlocked) syncTabCount(); });
+  window.addEventListener('pageshow', event => { if (event.persisted) syncTabCount(); });
 
   chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
     if (message.action === 'getTabCount') {
@@ -113,8 +119,8 @@
         initializeEngines();
         window.NoSlopSemantic?.setExamples?.(localData?.learningExamples || []);
 
-        resetAllCards({ preserveRevealed: true });
-        scanFeed();
+        if (document.body) startObserving();
+        else document.addEventListener('DOMContentLoaded', startObserving);
       });
     });
   }
@@ -158,7 +164,7 @@
   }
 
   function clearCardVisualState(rootCard) {
-    rootCard.classList.remove('noslop-hidden', 'noslop-revealed', 'noslop-collapsed');
+    rootCard.classList.remove('noslop-hidden', 'noslop-revealed');
     for (const [property, value, priority] of originalCardStyles.get(rootCard) || []) {
       if (value) rootCard.style.setProperty(property, value, priority);
       else rootCard.style.removeProperty(property);
@@ -188,8 +194,7 @@
     scheduleTabCountSync();
   }
 
-  function findRootCard(el) {
-    let card = el.closest(CARD_SELECTOR_TEXT) || el;
+  function findRootCard(card) {
     if (card.matches('ytd-rich-item-renderer, ytm-rich-item-renderer') && card.querySelector(SHELF_SELECTOR)) return null;
     let outer = card.parentElement?.closest(CARD_WRAPPER_SELECTOR);
     while (outer && !outer.querySelector(SHELF_SELECTOR)) {
@@ -397,10 +402,9 @@
         [property, rootCard.style.getPropertyValue(property), rootCard.style.getPropertyPriority(property)]));
     }
 
+    rootCard.classList.add('noslop-hidden');
+    rootCard.style.setProperty('display', 'none', 'important');
     if (settings.placeholderMode) {
-      rootCard.classList.add('noslop-hidden');
-      rootCard.style.setProperty('display', 'none', 'important');
-
       let placeholder = cardPlaceholder(rootCard);
       if (!placeholder) {
         placeholder = document.createElement('div');
@@ -441,8 +445,6 @@
     } else {
       cardPlaceholder(rootCard)?.remove();
 
-      rootCard.classList.add('noslop-hidden');
-      rootCard.style.setProperty('display', 'none', 'important');
       rootCard.style.setProperty('height', '0px', 'important');
       rootCard.style.setProperty('min-height', '0px', 'important');
       rootCard.style.setProperty('margin', '0px', 'important');
@@ -452,9 +454,7 @@
 
     if (!rootCard.dataset.noslopCounted) {
       rootCard.dataset.noslopCounted = 'true';
-      try {
-        chrome.runtime.sendMessage({ action: 'videoBlocked', count: 1 });
-      } catch {}
+      newlyBlocked++;
     }
 
     scheduleTabCountSync();
@@ -563,6 +563,10 @@
 
     actionContainer.appendChild(reportBtn);
 
+    if (targetMenu) targetMenu.prepend(actionContainer);
+    else container.appendChild(actionContainer);
+    if (!hasInspector) return;
+
     const inspectBtn = document.createElement('button');
     inspectBtn.className = 'noslop-title-btn';
     inspectBtn.dataset.noslopInspect = 'true';
@@ -597,11 +601,6 @@
     });
     actionContainer.appendChild(inspectBtn);
 
-    if (targetMenu) {
-      targetMenu.insertBefore(actionContainer, targetMenu.firstChild);
-    } else {
-      container.appendChild(actionContainer);
-    }
     renderInspection(rootCard);
   }
 
@@ -610,11 +609,7 @@
       const list = data.blockedChannels || [];
       if (!list.includes(channelName)) {
         list.push(channelName);
-        chrome.storage.sync.set({ blockedChannels: list }, () => {
-          settings.blockedChannels = list;
-          initializeEngines();
-          scanFeed();
-        });
+        chrome.storage.sync.set({ blockedChannels: list });
       }
     });
   }
@@ -700,20 +695,9 @@
     try {
       const evalResult = await evaluateVideo(meta);
 
-      // Thumbnail analysis is asynchronous. If YouTube recycled this node
-      // while it was running, discard the stale result and evaluate the new
-      // metadata instead of blocking the wrong video.
+      // Metadata can arrive after a settings change or YouTube recycling the card.
       if (!rootCard.isConnected) return;
-      if (generationAtStart !== evaluationGeneration) {
-        rootCard.removeAttribute('data-noslop-sig');
-        rootCard.removeAttribute('data-noslop-status');
-        clearCardVisualState(rootCard);
-        setTimeout(() => processCard(rootCard), 0);
-        return;
-      }
-      const latestMeta = extractMetadata(rootCard);
-      const latestSig = metadataSignature(latestMeta);
-      if (latestSig !== sig) {
+      if (generationAtStart !== evaluationGeneration || metadataSignature(extractMetadata(rootCard)) !== sig) {
         rootCard.removeAttribute('data-noslop-sig');
         rootCard.removeAttribute('data-noslop-status');
         clearCardVisualState(rootCard);
@@ -802,9 +786,10 @@
   const dirtyCards = new Set();
   const OWN_UI = '.noslop-title-actions, .noslop-placeholder, .noslop-toast';
   function markDirty(element, includeChildren = false) {
-    if (!element?.closest || element.closest(OWN_UI)) return;
-    if (element.matches(CARD_SELECTOR_TEXT) || element.closest(CARD_SELECTOR_TEXT)) {
-      const root = findRootCard(element);
+    if (!element?.closest || (includeChildren && element.matches(OWN_UI))) return;
+    const card = element.closest(CARD_SELECTOR_TEXT);
+    if (card) {
+      const root = findRootCard(card);
       if (root) dirtyCards.add(root);
     }
     if (includeChildren) {
@@ -857,8 +842,6 @@
     });
     scanFeed();
   }
-  if (document.body) startObserving();
-  else document.addEventListener('DOMContentLoaded', startObserving);
 
   let feedScanTimeout;
   for (const event of ['yt-navigate-finish', 'yt-page-data-updated', 'spfdone', 'popstate']) {
